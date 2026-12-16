@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">Welcome, {{ request.user.display_name }}</h4>
+<div class="row g-3"><div class="col-lg-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold mb-2">Your account</div>
+  <div class="small">Role: {{ request.user.role.name }}</div><div class="small">Email: {{ request.user.email }}</div><div class="small">Mobile: {{ request.user.mobile|default:"—" }}</div>
+  <a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'accounts:profile' %}">Manage profile</a></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-semibold">Recent notifications</div><ul class="list-group list-group-flush">
+  {% for n in notifications %}<li class="list-group-item small"><strong>{{ n.title }}</strong><div class="text-muted">{{ n.created_at|timesince }} ago</div></li>
+  {% empty %}<li class="list-group-item text-muted small">No notifications.</li>{% endfor %}</ul></div></div></div>{% endblock %}

@@ -1,0 +1,13 @@
+<form method="get" class="row g-2 align-items-end mb-3 no-print">
+  <div class="col-12 col-md-4"><label class="form-label small mb-0">Search</label>
+    <input type="search" name="q" value="{{ listing.q }}" class="form-control" placeholder="Search..."></div>
+  {% for f in listing.filters %}<div class="col-6 col-md-2"><label class="form-label small mb-0">{{ f.label }}</label>
+    <select name="{{ f.name }}" class="form-select"><option value="">All</option>
+      {% for val, text in f.choices %}<option value="{{ val }}" {% if val|stringformat:"s" == f.value %}selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>{% endfor %}
+  {% if listing.has_dates %}
+  <div class="col-6 col-md-2"><label class="form-label small mb-0">From</label><input type="date" name="date_from" value="{{ listing.date_from }}" class="form-control"></div>
+  <div class="col-6 col-md-2"><label class="form-label small mb-0">To</label><input type="date" name="date_to" value="{{ listing.date_to }}" class="form-control"></div>{% endif %}
+  <div class="col-auto d-flex gap-2"><button class="btn btn-aq"><i class="bi bi-funnel"></i> Filter</button>
+    {% if listing.has_filters %}<a href="?" class="btn btn-light">Reset</a>{% endif %}</div>
+  {% if listing.sort %}<input type="hidden" name="sort" value="{{ listing.sort }}"><input type="hidden" name="dir" value="{{ listing.dir }}">{% endif %}
+</form>

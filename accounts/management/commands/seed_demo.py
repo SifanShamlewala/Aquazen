@@ -1,0 +1,31 @@
+"""Creates roles, the owner account and demo logins. Safe to re-run. Later phases extend this with demo business data."""
+from django.core.management.base import BaseCommand
+
+from accounts.models import Role, User
+from accounts.services import create_user
+from core.models import BusinessProfile
+
+PASSWORD = "project123"
+
+
+class Command(BaseCommand):
+    help = "Seed roles, owner (sifan) and demo technician/customer accounts."
+
+    def handle(self, *a, **kw):
+        for code in Role.NAMES:
+            Role.for_code(code)
+        biz = BusinessProfile.get()
+        if not biz.contact_number:
+            biz.address, biz.city, biz.state, biz.pincode = "12 Lake View Road", "Bengaluru", "Karnataka", "560001"
+            biz.contact_number, biz.business_email = "9876543210", "contact@aquazen.local"
+            biz.save()
+        demo = [("sifan", "sifan@aquazen.local", "owner", "Sifan (Owner)", "9000000001"),
+                ("tech1", "tech1@aquazen.local", "technician", "Ravi Kumar", "9000000002"),
+                ("customer1", "customer1@aquazen.local", "customer", "Anita Sharma", "9000000003")]
+        for username, email, role, name, mobile in demo:
+            if User.objects.filter(username=username).exists():
+                self.stdout.write(f"exists: {username}")
+                continue
+            create_user(username=username, email=email, password=PASSWORD, role_code=role, full_name=name, mobile=mobile,
+                        address="Demo address", city="Bengaluru", state="Karnataka", pincode="560001")
+            self.stdout.write(self.style.SUCCESS(f"created: {username} ({role})"))

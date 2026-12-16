@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Audit Entry{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'audit:list' %}">Audit Logs</a></li><li class="breadcrumb-item active">#{{ entry.pk }}</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">Audit entry #{{ entry.pk }}</h4><div class="card"><div class="card-body"><dl class="row mb-0">
+<dt class="col-sm-3">Time</dt><dd class="col-sm-9">{{ entry.timestamp|date:"d-m-Y H:i:s" }}</dd><dt class="col-sm-3">User / Role</dt><dd class="col-sm-9">{{ entry.username|default:"—" }} / {{ entry.role|default:"—" }}</dd>
+<dt class="col-sm-3">Module / Action</dt><dd class="col-sm-9">{{ entry.module }} / {{ entry.action }}</dd><dt class="col-sm-3">Record</dt><dd class="col-sm-9">{{ entry.record_ref|default:"—" }}</dd>
+<dt class="col-sm-3">IP</dt><dd class="col-sm-9">{{ entry.ip_address|default:"—" }}</dd><dt class="col-sm-3">Remarks</dt><dd class="col-sm-9">{{ entry.remarks|default:"—" }}</dd>
+<dt class="col-sm-3">Previous values</dt><dd class="col-sm-9"><pre class="mb-0 small">{{ entry.previous_values|default_if_none:"—" }}</pre></dd>
+<dt class="col-sm-3">Updated values</dt><dd class="col-sm-9"><pre class="mb-0 small">{{ entry.updated_values|default_if_none:"—" }}</pre></dd></dl></div></div>{% endblock %}

@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+Welcome to {{ business.business_name }}! Your customer account has been created.
+You can now sign in to view your RO machines, book services and track bills.
+
+{{ business.business_name }}{% if business.contact_number %}
+Contact: {{ business.contact_number }}{% endif %}
+{% endautoescape %}

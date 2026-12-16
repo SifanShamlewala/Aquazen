@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load aq %}{% block title %}{{ u.username }}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li><li class="breadcrumb-item active">{{ u.username }}</li>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0 text-aq">{{ u.profile.full_name }} {{ u.is_active|yesno:"Active,Inactive"|status_badge }}</h4>
+  <a class="btn btn-outline-secondary" href="{% url 'accounts:user_edit' u.pk %}"><i class="bi bi-pencil"></i> Edit</a></div>
+<div class="row g-3"><div class="col-lg-5"><div class="card"><div class="card-body"><dl class="row mb-0 small">
+  <dt class="col-4">Username</dt><dd class="col-8">{{ u.username }}</dd><dt class="col-4">Role</dt><dd class="col-8">{{ u.role.name }}</dd>
+  {% if u.profile.employee_code %}<dt class="col-4">Employee ID</dt><dd class="col-8">{{ u.profile.employee_code }}</dd>{% endif %}
+  <dt class="col-4">Email</dt><dd class="col-8">{{ u.email }}</dd><dt class="col-4">Mobile</dt><dd class="col-8">{{ u.mobile|default:"—" }}</dd>
+  <dt class="col-4">Address</dt><dd class="col-8">{{ u.profile.address|default:"—" }}, {{ u.profile.city }} {{ u.profile.state }} {{ u.profile.pincode }}</dd>
+  <dt class="col-4">Joined</dt><dd class="col-8">{{ u.date_joined|date:"d-m-Y H:i" }}</dd><dt class="col-4">Last login</dt><dd class="col-8">{{ u.last_login|date:"d-m-Y H:i"|default:"Never" }}</dd>
+  <dt class="col-4">Locked</dt><dd class="col-8">{{ u.is_locked|yesno:"Yes,No" }}</dd></dl></div></div></div>
+<div class="col-lg-7"><div class="card"><div class="card-header bg-white fw-semibold">Recent activity</div><ul class="list-group list-group-flush">
+  {% for l in logs %}<li class="list-group-item small"><strong>{{ l.module }}.{{ l.action }}</strong> <span class="text-muted">{{ l.record_ref }}</span><div class="text-muted">{{ l.timestamp|date:"d-m-Y H:i" }}</div></li>
+  {% empty %}<li class="list-group-item text-muted small">No activity recorded.</li>{% endfor %}</ul></div></div></div>{% endblock %}

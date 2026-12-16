@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.idea/
+
+*.pyc
+media/
+private_media/
+PROJECT_TRACKER.md

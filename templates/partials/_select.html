@@ -1,0 +1,6 @@
+<div class="{{ col|default:'col-md-6' }}">
+  <label class="form-label" for="id_{{ name }}">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+  <select class="form-select{% if error %} is-invalid{% endif %}" id="id_{{ name }}" name="{{ name }}"{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}>
+    {% for val, text in options %}<option value="{{ val }}" {% if val == selected %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>{% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+</div>

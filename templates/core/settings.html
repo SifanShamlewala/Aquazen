@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Business Settings{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Business Settings</li>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="text-aq mb-0">Business Settings</h4>
+  <form method="post" action="{% url 'core:test_email' %}" data-confirm="Send a test email to {{ request.user.email }}?">{% csrf_token %}<button class="btn btn-outline-primary btn-sm"><i class="bi bi-envelope"></i> Send test email</button></form></div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Business information</div><div class="card-body row g-3">
+  {% include "partials/_field.html" with name="business_name" label="Business name" required=1 value=form.business_name error=errors.business_name %}
+  {% include "partials/_field.html" with name="tagline" label="Tagline" value=form.tagline %}
+  {% include "partials/_field.html" with name="contact_number" label="Contact number" value=form.contact_number error=errors.contact_number %}
+  {% include "partials/_field.html" with name="business_email" label="Business email" type="email" value=form.business_email error=errors.business_email %}
+  {% include "partials/_field.html" with name="address" label="Address" value=form.address col="col-12" %}
+  {% include "partials/_field.html" with name="city" label="City" value=form.city col="col-md-4" %}
+  {% include "partials/_field.html" with name="state" label="State" value=form.state col="col-md-4" %}
+  {% include "partials/_field.html" with name="pincode" label="PIN code" value=form.pincode error=errors.pincode col="col-md-4" %}
+  {% include "partials/_field.html" with name="gstin" label="GSTIN" value=form.gstin %}
+  {% include "partials/_field.html" with name="working_hours" label="Working hours" value=form.working_hours %}
+  {% include "partials/_field.html" with name="service_coverage" label="Service coverage" value=form.service_coverage col="col-12" %}
+  {% include "partials/_field.html" with name="map_embed_url" label="Map embed URL (optional)" type="url" value=form.map_embed_url col="col-12" %}
+  <div class="col-md-6"><label class="form-label">Logo</label><input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="form-control{% if errors.logo %} is-invalid{% endif %}">
+    {% if errors.logo %}<div class="invalid-feedback">{{ errors.logo }}</div>{% endif %}{% if biz.logo %}<div class="form-text">Current: {{ biz.logo.name }}</div>{% endif %}</div>
+</div></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Billing &amp; numbering</div><div class="card-body row g-3">
+  {% include "partials/_field.html" with name="currency" label="Currency" value=form.currency col="col-md-3" %}
+  {% include "partials/_field.html" with name="currency_symbol" label="Symbol" value=form.currency_symbol col="col-md-3" %}
+  {% include "partials/_field.html" with name="date_format" label="Date format" value=form.date_format col="col-md-3" %}
+  {% include "partials/_field.html" with name="invoice_prefix" label="Invoice prefix" value=form.invoice_prefix col="col-md-3" maxlength="10" %}
+  {% include "partials/_field.html" with name="default_tax_rate" label="Default tax rate (%)" type="number" value=form.default_tax_rate error=errors.default_tax_rate col="col-md-3" %}
+  {% include "partials/_field.html" with name="upload_max_mb" label="Upload limit (MB)" type="number" value=form.upload_max_mb error=errors.upload_max_mb col="col-md-3" %}
+</div></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Reminders</div><div class="card-body row g-3">
+  {% include "partials/_field.html" with name="maintenance_reminder_days" label="Maintenance reminder days before due" value=form.maintenance_reminder_days error=errors.maintenance_reminder_days help="Comma separated, e.g. 30,15,7,0" %}
+  {% include "partials/_field.html" with name="warranty_reminder_days" label="Warranty reminder days before expiry" value=form.warranty_reminder_days error=errors.warranty_reminder_days help="Comma separated, e.g. 30,15,7,0" %}
+</div></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Email (SMTP)</div><div class="card-body row g-3">
+  <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="email_enabled" id="id_email_enabled" {% if form.email_enabled %}checked{% endif %}><label class="form-check-label" for="id_email_enabled">Send email notifications</label></div></div>
+  {% include "partials/_field.html" with name="smtp_host" label="SMTP host" value=form.smtp_host help="Leave blank to use the development console backend." %}
+  {% include "partials/_field.html" with name="smtp_port" label="SMTP port" type="number" value=form.smtp_port error=errors.smtp_port %}
+  {% include "partials/_field.html" with name="smtp_username" label="SMTP username" value=form.smtp_username autocomplete="off" %}
+  {% include "partials/_field.html" with name="smtp_password" label="SMTP password" type="password" help="Stored encrypted. Leave blank to keep the current password." autocomplete="new-password" %}
+  {% include "partials/_field.html" with name="from_email" label="From email" type="email" value=form.from_email error=errors.from_email %}
+  <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="smtp_use_tls" id="id_tls" {% if form.smtp_use_tls %}checked{% endif %}><label class="form-check-label" for="id_tls">Use TLS</label></div></div>
+</div></div>
+<button class="btn btn-aq">Save settings</button></form>{% endblock %}

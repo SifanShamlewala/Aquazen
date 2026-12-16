@@ -1,0 +1,5 @@
+<div class="brand"><i class="bi bi-droplet-fill"></i> {{ business.business_name }}</div>
+<nav class="nav flex-column pb-4">
+{% for g in nav_groups %}<div class="grp">{{ g.title }}</div>
+  {% for i in g.items %}<a class="nav-link {% if i.active %}active{% endif %}" href="{{ i.url }}"><i class="bi bi-{{ i.icon }}"></i>{{ i.label }}</a>{% endfor %}
+{% endfor %}</nav>

@@ -1,0 +1,11 @@
+{% extends "auth_base.html" %}{% block title %}Sign in{% endblock %}
+{% block content %}
+<h4 class="mb-3 text-aq">Sign in</h4>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <div class="mb-3"><label class="form-label">Username, email or mobile</label><input name="identifier" class="form-control" value="{{ identifier }}" required autofocus autocomplete="username"></div>
+  <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required autocomplete="current-password"></div>
+  <button class="btn btn-aq w-100">Sign in</button>
+</form>
+<div class="d-flex justify-content-between mt-3 small"><a href="{% url 'accounts:forgot_password' %}">Forgot password?</a><a href="{% url 'accounts:register' %}">Create customer account</a></div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static aq %}<!doctype html>
+<html lang="en"><head>{% include "base_head.html" %}<title>{% block title %}Aquazen{% endblock %} · {{ business.business_name }}</title>{% block head %}{% endblock %}</head>
+<body>
+<div class="d-flex">
+  <aside class="sidebar flex-shrink-0 d-none d-lg-block" id="sidebar">{% include "partials/_sidebar.html" %}</aside>
+  <div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="mobileNav" style="width:250px">
+    <div class="offcanvas-body p-0">{% include "partials/_sidebar.html" %}</div>
+  </div>
+  <div class="flex-grow-1 d-flex flex-column" style="min-width:0;min-height:100vh">
+    <header class="topbar px-3 py-2 d-flex align-items-center justify-content-between no-print">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Menu"><i class="bi bi-list"></i></button>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>{% block breadcrumbs %}{% endblock %}
+        </ol></nav>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+          <button class="btn btn-light position-relative" data-bs-toggle="dropdown" aria-label="Notifications"><i class="bi bi-bell"></i>
+            {% if unread_count %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_count }}</span>{% endif %}</button>
+          <div class="dropdown-menu dropdown-menu-end p-0" style="width:340px;max-width:92vw">
+            <div class="px-3 py-2 border-bottom fw-semibold">Notifications</div>
+            {% for n in recent_notifications %}
+              <a class="dropdown-item py-2 border-bottom {% if not n.is_read %}notif-unread{% endif %}" style="white-space:normal" href="{% url 'notifications:list' %}">
+                <div class="small fw-semibold">{{ n.title }}</div><div class="small text-muted">{{ n.created_at|timesince }} ago</div></a>
+            {% empty %}<div class="p-3 text-muted small">No notifications yet.</div>{% endfor %}
+            <a class="dropdown-item text-center small py-2" href="{% url 'notifications:list' %}">View all</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> {{ request.user.display_name }}</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ request.user.role.name }}</span></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My Profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}">Change Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item text-danger">Sign out</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="p-3 p-md-4 flex-grow-1">
+      {% include "partials/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="text-center small text-muted py-3 no-print">© {% now "Y" %} {{ business.business_name }} · RO Business &amp; Service Management</footer>
+  </div>
+</div>
+{% include "partials/_confirm_modal.html" %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>{% block scripts %}{% endblock %}
+</body></html>

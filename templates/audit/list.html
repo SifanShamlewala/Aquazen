@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load aq %}{% block title %}Audit Logs{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Audit Logs</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">Audit Logs</h4>
+<div class="card"><div class="card-body">{% include "partials/_listbar.html" %}
+<div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead><tr>{% sort_th 'time' 'Time' %}{% sort_th 'user' 'User' %}<th>Role</th>{% sort_th 'module' 'Module' %}{% sort_th 'action' 'Action' %}<th>Record</th><th>IP</th><th></th></tr></thead>
+<tbody>{% for l in listing.page_obj %}<tr><td class="small text-nowrap">{{ l.timestamp|date:"d-m-Y H:i:s" }}</td><td>{{ l.username|default:"—" }}</td><td>{{ l.role|default:"—" }}</td><td>{{ l.module }}</td><td>{{ l.action }}</td><td class="small">{{ l.record_ref }}</td><td class="small">{{ l.ip_address|default:"—" }}</td>
+  <td><a class="btn btn-sm btn-outline-primary" href="{% url 'audit:detail' l.pk %}"><i class="bi bi-eye"></i></a></td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No audit entries.</td></tr>{% endfor %}</tbody></table></div>{% include "partials/_pagination.html" %}</div></div>{% endblock %}

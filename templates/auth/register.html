@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}{% block title %}Customer registration{% endblock %}{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h4 class="mb-3 text-aq">Customer registration</h4>
+<form method="post" novalidate class="row g-3">{% csrf_token %}
+  {% include "partials/_field.html" with name="full_name" label="Full name" required=1 value=form.full_name error=errors.full_name %}
+  {% include "partials/_field.html" with name="email" label="Email address" type="email" required=1 value=form.email error=errors.email autocomplete="email" %}
+  {% include "partials/_field.html" with name="mobile" label="Mobile number" required=1 value=form.mobile error=errors.mobile maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" %}
+  {% include "partials/_field.html" with name="pincode" label="PIN code" required=1 value=form.pincode error=errors.pincode maxlength="6" pattern="[0-9]{6}" %}
+  {% include "partials/_field.html" with name="address" label="Address" required=1 value=form.address error=errors.address col="col-12" %}
+  {% include "partials/_field.html" with name="city" label="City" required=1 value=form.city error=errors.city %}
+  {% include "partials/_field.html" with name="state" label="State" required=1 value=form.state error=errors.state %}
+  {% include "partials/_field.html" with name="password" label="Password" type="password" required=1 error=errors.password minlength="9" autocomplete="new-password" help="Minimum 9 characters with letters and numbers." %}
+  {% include "partials/_field.html" with name="confirm_password" label="Confirm password" type="password" required=1 minlength="9" autocomplete="new-password" %}
+  <div class="col-12"><button class="btn btn-aq w-100">Register</button></div>
+</form>
+<div class="text-center mt-3 small">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></div>
+{% endblock %}

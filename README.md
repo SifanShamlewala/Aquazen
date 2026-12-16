@@ -1,0 +1,14 @@
+# Aquazen – RO Business & Service Management (Django)
+## Setup
+```
+python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+Open http://127.0.0.1:8000 · Owner login `sifan` / `project123` (demo: `tech1`, `customer1`, same password).
+Emails print to the console by default; configure SMTP in **Business Settings**.
+Tests: `python manage.py test` · Retry failed emails: `python manage.py retry_failed_emails`
+Production: set `AQUAZEN_SECRET_KEY`, `AQUAZEN_DEBUG=0`, `AQUAZEN_ALLOWED_HOSTS`.
+See `PROJECT_TRACKER.md` for status and `docs/SCHEMA.md` for design.

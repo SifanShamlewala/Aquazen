@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{% if mode == 'create' %}Add user{% else %}Edit user{% endif %}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li><li class="breadcrumb-item active">{% if mode == 'create' %}Add{% else %}Edit{% endif %}</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">{% if mode == 'create' %}Add user{% else %}Edit {{ u.username }}{% endif %}</h4>
+<div class="card"><div class="card-body"><form method="post" novalidate class="row g-3">{% csrf_token %}
+  {% include "partials/_field.html" with name="full_name" label="Full name" required=1 value=form.full_name error=errors.full_name %}
+  {% if mode == 'create' %}{% include "partials/_field.html" with name="username" label="Username" required=1 value=form.username error=errors.username %}
+  {% else %}<div class="col-md-6"><label class="form-label">Username</label><input class="form-control" value="{{ u.username }}" disabled></div>{% endif %}
+  {% include "partials/_field.html" with name="email" label="Email" type="email" required=1 value=form.email error=errors.email %}
+  {% include "partials/_field.html" with name="mobile" label="Mobile" value=form.mobile error=errors.mobile maxlength="10" required=1 %}
+  {% if mode == 'create' %}{% include "partials/_select.html" with name="role" label="Role" required=1 selected=form.role error=errors.role options=role_options %}
+  {% else %}<div class="col-md-6"><label class="form-label">Role</label><input class="form-control" value="{{ u.role.name }}" disabled></div>{% endif %}
+  {% include "partials/_field.html" with name="pincode" label="PIN code" value=form.pincode error=errors.pincode maxlength="6" %}
+  {% include "partials/_field.html" with name="address" label="Address" value=form.address col="col-12" %}
+  {% include "partials/_field.html" with name="city" label="City" value=form.city %}
+  {% include "partials/_field.html" with name="state" label="State" value=form.state %}
+  {% include "partials/_field.html" with name="password" label=pw_label type="password" error=errors.password minlength="9" required=pw_required autocomplete="new-password" help="Minimum 9 characters with letters and numbers." %}
+  {% include "partials/_field.html" with name="confirm_password" label="Confirm password" type="password" required=pw_required minlength="9" autocomplete="new-password" %}
+  <div class="col-12 d-flex gap-2"><button class="btn btn-aq">Save</button><a href="{% url 'accounts:user_list' %}" class="btn btn-light">Cancel</a></div>
+</form></div></div>{% endblock %}
