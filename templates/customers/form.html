@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{% if creating %}Add customer{% else %}Edit customer{% endif %}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'customers:customer_list' %}">Customers</a></li><li class="breadcrumb-item active">{% if creating %}Add{% else %}Edit {{ c.customer_id }}{% endif %}</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">{% if creating %}Add customer{% else %}Edit {{ c.customer_id }}{% endif %}</h4>
+<div class="card"><div class="card-body"><form method="post" novalidate class="row g-3">{% csrf_token %}
+  {% include "partials/_field.html" with name="name" label="Customer name" required=1 value=form.name error=errors.name %}
+  {% include "partials/_field.html" with name="mobile" label="Mobile number" required=1 value=form.mobile error=errors.mobile maxlength="10" %}
+  {% include "partials/_field.html" with name="email" label="Email address" type="email" value=form.email error=errors.email %}
+  {% include "partials/_field.html" with name="alternate_contact" label="Alternate contact number" value=form.alternate_contact error=errors.alternate_contact maxlength="10" %}
+  {% include "partials/_field.html" with name="address" label="Address" required=1 value=form.address error=errors.address col="col-12" %}
+  {% include "partials/_field.html" with name="city" label="City" required=1 value=form.city error=errors.city col="col-md-4" %}
+  {% include "partials/_field.html" with name="state" label="State" required=1 value=form.state error=errors.state col="col-md-4" %}
+  {% include "partials/_field.html" with name="pincode" label="PIN code" required=1 value=form.pincode error=errors.pincode maxlength="6" col="col-md-4" %}
+  {% include "partials/_field.html" with name="remarks" label="Remarks" value=form.remarks col="col-12" %}
+  {% if creating %}<div class="col-12"><hr><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="create_login" id="id_create_login" {% if form.create_login %}checked{% endif %}><label class="form-check-label" for="id_create_login">Also create a customer portal login (uses the email above as username)</label></div></div>
+  {% include "partials/_field.html" with name="password" label="Portal password" type="password" error=errors.password minlength="9" autocomplete="new-password" help="Only needed when creating a login." %}
+  {% include "partials/_field.html" with name="confirm_password" label="Confirm password" type="password" minlength="9" autocomplete="new-password" %}{% endif %}
+  <div class="col-12 d-flex gap-2"><button class="btn btn-aq">Save</button><a href="{% url 'customers:customer_list' %}" class="btn btn-light">Cancel</a></div>
+</form></div></div>{% endblock %}

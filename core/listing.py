@@ -24,7 +24,7 @@ def build_listing(request, qs, *, search_fields=(), sort_map=None, default_sort=
     filter_defs = []
     for f in filters or []:
         val = g.get(f["name"], "")
-        if val != "":
+        if val != "" and f.get("field"):
             cast = f.get("cast")
             try:
                 qs = qs.filter(**{f["field"]: cast(val) if cast else val})

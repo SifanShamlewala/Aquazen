@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load aq %}{% block title %}Enquiries{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Enquiries</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">Contact Enquiries</h4><div class="card"><div class="card-body">{% include "partials/_listbar.html" %}
+<div class="table-responsive"><table class="table align-middle"><thead><tr>{% sort_th 'date' 'Date' %}{% sort_th 'name' 'From' %}<th>Subject / Message</th>{% sort_th 'status' 'Status' %}<th></th></tr></thead>
+<tbody>{% for e in listing.page_obj %}<tr><td class="small text-nowrap">{{ e.created_at|date:"d-m-Y H:i" }}</td><td>{{ e.name }}<div class="small text-muted">{{ e.email }}{% if e.mobile %} · {{ e.mobile }}{% endif %}</div></td><td style="max-width:420px"><strong>{{ e.subject }}</strong><div class="small text-muted">{{ e.message|truncatechars:200 }}</div></td>
+ <td>{{ e.is_handled|yesno:"Handled,Open"|status_badge }}</td><td class="text-end"><form method="post" action="{% url 'core:enquiry_toggle' e.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-outline-primary">{% if e.is_handled %}Reopen{% else %}Mark handled{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No enquiries.</td></tr>{% endfor %}</tbody></table></div>{% include "partials/_pagination.html" %}</div></div>{% endblock %}

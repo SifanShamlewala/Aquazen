@@ -17,29 +17,30 @@ from .decorators import customer_required, owner_required, technician_required
 from .models import BusinessProfile
 
 
-def home(request):
-    if request.user.is_authenticated:
-        from accounts.views import role_home
-        return redirect(role_home(request.user))
-    return redirect("accounts:login")  # public website pages are built in Day 2
-
-
 @owner_required
 def admin_dashboard(request):
+    from django.db.models import DecimalField, ExpressionWrapper, F, Sum
+    from customers.models import Customer
+    from masters.models import Product
+    from .models import ContactEnquiry
     since = timezone.now() - timedelta(days=1)
+    prods = Product.objects.filter(is_active=True)
+    inv_value = prods.aggregate(t=Sum(ExpressionWrapper(F("current_stock") * F("purchase_price"), output_field=DecimalField(max_digits=18, decimal_places=2))))["t"] or 0
+    low = prods.filter(current_stock__lte=F("min_stock_level"))
     stats = [
-        ("Total Users", User.objects.count(), "people", "primary"),
-        ("Technicians", User.objects.filter(role__code="technician").count(), "person-gear", "info"),
-        ("Active Technicians", User.objects.filter(role__code="technician", is_active=True).count(), "person-check", "success"),
-        ("Registered Customers", User.objects.filter(role__code="customer").count(), "person-heart", "primary"),
-        ("Inactive Users", User.objects.filter(is_active=False).count(), "person-x", "danger"),
-        ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "warning"),
-        ("Audit Events (24h)", AuditLog.objects.filter(timestamp__gte=since).count(), "shield-lock", "secondary"),
-        ("Unread Notifications", Notification.objects.filter(user=request.user, is_read=False).count(), "bell", "info"),
+        ("Total Customers", Customer.objects.count(), "people", "primary"),
+        ("Total Technicians", User.objects.filter(role__code="technician").count(), "person-gear", "info"),
+        ("Total Products", prods.filter(product_type="complete_unit").count(), "box-seam", "primary"),
+        ("Total Spare Parts", prods.exclude(product_type="complete_unit").count(), "gear-wide-connected", "info"),
+        ("Total Inventory Value", f"₹{inv_value:,.2f}", "currency-rupee", "success"),
+        ("Low Stock Items", low.count(), "exclamation-triangle", "warning"),
+        ("Open Enquiries", ContactEnquiry.objects.filter(is_handled=False).count(), "chat-left-text", "secondary"),
+        ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "danger"),
     ]
-    ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8],
+    ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
            "recent_notifications": Notification.objects.filter(user=request.user)[:6],
-           "quick_actions": [("Add User / Technician", "accounts:user_create", "person-plus"), ("Manage Users", "accounts:user_list", "people"),
+           "quick_actions": [("Add Customer", "customers:customer_create", "person-plus"), ("Add Product", "masters:product_create", "box-seam"),
+                             ("Add Technician", "accounts:technician_list", "person-gear"), ("Manage Services", "masters:service_list", "tools"),
                              ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear")]}
     return render(request, "core/admin_dashboard.html", ctx)
 
@@ -86,6 +87,8 @@ def business_settings(request):
             if not BusinessProfile.parse_days(f[k]):
                 errors[k] = "Enter comma-separated day numbers, e.g. 30,15,7,0."
         logo = request.FILES.get("logo")
+        if f["map_embed_url"] and not f["map_embed_url"].startswith("https://"):
+            errors["map_embed_url"] = "Map URL must start with https://"
         if logo and (e := v.upload_error(logo, biz.upload_max_mb, {".jpg", ".jpeg", ".png", ".webp"}, {"image/jpeg", "image/png", "image/webp"})):
             errors["logo"] = e
         errors = {k: e for k, e in errors.items() if e}

@@ -1,0 +1,15 @@
+{% extends "public_base.html" %}{% block title %}Contact Us{% endblock %}
+{% block content %}<section class="hero py-5"><div class="container"><h1 class="fw-bold">Contact Us</h1></div></section>
+<div class="container py-5"><div class="row g-4"><div class="col-lg-5"><div class="card h-100"><div class="card-body"><h5 class="text-aq fw-bold mb-3">Get in touch</h5>
+  {% if business.address %}<p><i class="bi bi-geo-alt text-info"></i> {{ business.address }}{% if business.city %}, {{ business.city }}{% endif %}{% if business.state %}, {{ business.state }}{% endif %} {{ business.pincode }}</p>{% endif %}
+  {% if business.contact_number %}<p><i class="bi bi-telephone text-info"></i> {{ business.contact_number }}</p>{% endif %}{% if business.business_email %}<p><i class="bi bi-envelope text-info"></i> {{ business.business_email }}</p>{% endif %}
+  {% if business.working_hours %}<p><i class="bi bi-clock text-info"></i> {{ business.working_hours }}</p>{% endif %}
+  {% if business.map_embed_url %}<iframe src="{{ business.map_embed_url }}" width="100%" height="220" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Location map"></iframe>{% endif %}</div></div></div>
+<div class="col-lg-7"><div class="card"><div class="card-body"><h5 class="text-aq fw-bold mb-3">Send us an enquiry</h5><form method="post" novalidate class="row g-3">{% csrf_token %}
+  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  {% include "partials/_field.html" with name="name" label="Your name" required=1 value=form.name error=errors.name %}
+  {% include "partials/_field.html" with name="email" label="Email" type="email" required=1 value=form.email error=errors.email %}
+  {% include "partials/_field.html" with name="mobile" label="Mobile (optional)" value=form.mobile error=errors.mobile maxlength="10" %}
+  {% include "partials/_field.html" with name="subject" label="Subject" required=1 value=form.subject error=errors.subject %}
+  <div class="col-12"><label class="form-label" for="id_message">Message <span class="text-danger">*</span></label><textarea id="id_message" name="message" rows="4" maxlength="2000" class="form-control{% if errors.message %} is-invalid{% endif %}" required>{{ form.message }}</textarea>{% if errors.message %}<div class="invalid-feedback">{{ errors.message }}</div>{% endif %}</div>
+  <div class="col-12"><button class="btn btn-aq">Send enquiry</button></div></form></div></div></div></div></div>{% endblock %}

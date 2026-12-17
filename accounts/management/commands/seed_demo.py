@@ -16,7 +16,7 @@ class Command(BaseCommand):
             Role.for_code(code)
         biz = BusinessProfile.get()
         if not biz.contact_number:
-            biz.address, biz.city, biz.state, biz.pincode = "12 Lake View Road", "Bengaluru", "Karnataka", "560001"
+            biz.address, biz.city, biz.state, biz.pincode = "ABC Road", "Pune", "Maharashtra", "411998"
             biz.contact_number, biz.business_email = "9876543210", "contact@aquazen.local"
             biz.save()
         demo = [("sifan", "sifan@aquazen.local", "owner", "Sifan (Owner)", "9000000001"),
@@ -29,3 +29,11 @@ class Command(BaseCommand):
             create_user(username=username, email=email, password=PASSWORD, role_code=role, full_name=name, mobile=mobile,
                         address="Demo address", city="Bengaluru", state="Karnataka", pincode="560001")
             self.stdout.write(self.style.SUCCESS(f"created: {username} ({role})"))
+        from customers.services import customer_for_user
+        from customers.models import Customer
+        for u in User.objects.filter(role__code="customer"):
+            customer_for_user(u)
+        # link demo login to the seeded customer record (same mobile) is handled by customer_for_user above
+        from masters.seed import seed_customers, seed_masters
+        seed_masters()
+        seed_customers()

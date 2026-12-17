@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="en"><head>{% include "base_head.html" %}<title>{% block title %}{{ business.business_name }}{% endblock %} · {{ business.business_name }}</title>
+<meta name="description" content="{{ business.business_name }} – RO water purifier sales, installation, repair and maintenance.">
+<style>.hero{background:linear-gradient(135deg,var(--aq-deep) 0%,#0e5a8f 60%,#138aa6 100%);color:#fff}.feature-icon{width:54px;height:54px;border-radius:50%;background:rgba(25,183,212,.12);color:var(--aq-aqua);display:flex;align-items:center;justify-content:center;font-size:1.5rem}.step-no{width:38px;height:38px;border-radius:50%;background:var(--aq-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}.pub-footer{background:var(--aq-deep2);color:#b9d3ea}.pub-footer a{color:#b9d3ea;text-decoration:none}.pub-footer a:hover{color:#fff}</style></head>
+<body style="background:#fff">
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background:var(--aq-deep)"><div class="container">
+  <a class="navbar-brand fw-bold" href="{% url 'home' %}">{% if business.logo %}<img src="{{ business.logo.url }}" alt="" height="28" class="me-1">{% else %}<i class="bi bi-droplet-fill" style="color:var(--aq-aqua)"></i> {% endif %}{{ business.business_name }}</a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#pubnav"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="pubnav"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'services' %}active{% endif %}" href="{% url 'services' %}">Services</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'how_it_works' %}active{% endif %}" href="{% url 'how_it_works' %}">How It Works</a></li>
+    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
+    {% if request.user.is_authenticated %}<li class="nav-item ms-lg-2"><a class="btn btn-aqua btn-sm" href="{{ home_url }}">My Dashboard</a></li>
+    {% else %}<li class="nav-item ms-lg-2"><a class="btn btn-outline-light btn-sm" href="{% url 'accounts:login' %}">Customer Login</a></li>
+    <li class="nav-item"><a class="btn btn-aqua btn-sm" href="{% url 'accounts:register' %}">Book a Service</a></li>{% endif %}
+  </ul></div></div></nav>
+{% include "partials/_messages.html" %}
+{% block content %}{% endblock %}
+<footer class="pub-footer mt-5 pt-5 pb-3"><div class="container"><div class="row g-4">
+  <div class="col-md-4"><div class="fs-5 fw-bold text-white mb-2"><i class="bi bi-droplet-fill" style="color:var(--aq-aqua)"></i> {{ business.business_name }}</div><p class="small">{{ business.tagline }}</p></div>
+  <div class="col-6 col-md-3"><div class="text-white fw-semibold mb-2">Quick links</div><div class="d-grid gap-1 small"><a href="{% url 'about' %}">About us</a><a href="{% url 'services' %}">Services</a><a href="{% url 'how_it_works' %}">How it works</a><a href="{% url 'contact' %}">Contact</a></div></div>
+  <div class="col-6 col-md-2"><div class="text-white fw-semibold mb-2">Account</div><div class="d-grid gap-1 small"><a href="{% url 'accounts:login' %}">Login</a><a href="{% url 'accounts:register' %}">Register</a><a href="{% url 'accounts:forgot_password' %}">Forgot password</a></div></div>
+  <div class="col-md-3 small"><div class="text-white fw-semibold mb-2">Contact</div>{% if business.address %}<div>{{ business.address }}{% if business.city %}, {{ business.city }}{% endif %}</div>{% endif %}{% if business.contact_number %}<div><i class="bi bi-telephone"></i> {{ business.contact_number }}</div>{% endif %}{% if business.business_email %}<div><i class="bi bi-envelope"></i> {{ business.business_email }}</div>{% endif %}{% if business.working_hours %}<div><i class="bi bi-clock"></i> {{ business.working_hours }}</div>{% endif %}</div>
+</div><hr class="border-secondary"><div class="text-center small">© {% now "Y" %} {{ business.business_name }}. All rights reserved.</div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script></body></html>

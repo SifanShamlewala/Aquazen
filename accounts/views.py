@@ -15,6 +15,8 @@ from core import validators as v
 from core.decorators import owner_required
 from core.listing import build_listing
 from notifications.services import notify
+from customers import services as cust_services
+from customers.models import Customer
 
 from .backends import find_user
 from .models import Role, User
@@ -96,6 +98,11 @@ def register(request):
             errors["email"] = "This email is already registered."
         if not errors["mobile"] and User.objects.filter(mobile=f["mobile"]).exists():
             errors["mobile"] = "This mobile number is already registered."
+        existing = Customer.objects.filter(mobile=f["mobile"]).first() if not errors.get("mobile") else None
+        if existing and existing.user_id:
+            errors["mobile"] = "This mobile number is already registered."
+        if not errors.get("email") and Customer.objects.filter(email__iexact=f["email"]).exclude(pk=existing.pk if existing else 0).exists():
+            errors["email"] = "This email is already registered."
         errors = {k: e for k, e in errors.items() if e}
         if not errors:
             try:
@@ -103,7 +110,9 @@ def register(request):
                     user = create_user(username=f["email"], email=f["email"], password=p["password"], role_code=Role.CUSTOMER,
                                        full_name=f["full_name"], mobile=f["mobile"], address=f["address"], city=f["city"],
                                        state=f["state"], pincode=f["pincode"])
-                    audit.log("accounts", "customer_registered", request=request, user=user, record_ref=user.username)
+                    cust = cust_services.attach_registered_user(user, name=f["full_name"], mobile=f["mobile"], address=f["address"], city=f["city"],
+                                                                state=f["state"], pincode=f["pincode"])
+                    audit.log("accounts", "customer_registered", request=request, user=user, record_ref=cust.customer_id)
             except Exception:  # race on unique constraints
                 errors["email"] = "Could not register with these details (email or mobile already in use)."
             else:
@@ -222,6 +231,12 @@ def profile(request):
             errors["email"] = "This email is already in use."
         if f["mobile"] and not errors.get("mobile") and User.objects.filter(mobile=f["mobile"]).exclude(pk=user.pk).exists():
             errors["mobile"] = "This mobile number is already in use."
+        if user.role_code == "customer":
+            others = Customer.objects.exclude(user=user)
+            if not errors.get("email") and others.filter(email__iexact=f["email"]).exists():
+                errors["email"] = "This email is already in use."
+            if f["mobile"] and not errors.get("mobile") and others.filter(mobile=f["mobile"]).exists():
+                errors["mobile"] = "This mobile number is already in use."
         errors = {k: e for k, e in errors.items() if e}
         if not errors:
             before = {"full_name": prof.full_name, "email": user.email, "mobile": user.mobile, "city": prof.city}
@@ -233,6 +248,9 @@ def profile(request):
                 for k in ("full_name", "address", "city", "state", "pincode"):
                     setattr(prof, k, f[k])
                 prof.save()
+                if user.role_code == "customer":
+                    cust_services.customer_for_user(user)
+                    cust_services.sync_from_user(user)
                 audit.log("accounts", "profile_updated", request=request, record_ref=user.username, previous=before,
                           updated={"full_name": f["full_name"], "email": f["email"], "mobile": f["mobile"], "city": f["city"]})
             messages.success(request, "Profile updated.")
@@ -321,7 +339,7 @@ def user_create(request):
             messages.success(request, f"User '{u.username}' created.")
             return redirect("accounts:user_detail", pk=u.pk)
         return render(request, "accounts/user_form.html", _uf_ctx(p, errors, "create"))
-    return render(request, "accounts/user_form.html", _uf_ctx({"role": "technician"}, {}, "create"))
+    return render(request, "accounts/user_form.html", _uf_ctx({"role": request.GET.get("role") if request.GET.get("role") in ("technician", "owner") else "technician"}, {}, "create"))
 
 
 @owner_required
@@ -387,3 +405,14 @@ def user_toggle(request, pk):
         audit.log("accounts", "user_activated" if u.is_active else "user_deactivated", request=request, record_ref=u.username)
         messages.success(request, f"User '{u.username}' {'activated' if u.is_active else 'deactivated'}.")
     return redirect(request.POST.get("next") or "accounts:user_list")
+
+
+@owner_required
+def technician_list(request):
+    qs = User.objects.filter(role__code="technician").select_related("profile")
+    listing = build_listing(
+        request, qs, search_fields=("username", "email", "mobile", "profile__full_name", "profile__employee_code", "profile__city"),
+        sort_map={"code": "profile__employee_code", "name": "profile__full_name", "mobile": "mobile", "joined": "date_joined", "status": "is_active"},
+        default_sort="profile__employee_code", date_field="date_joined", date_is_datetime=True,
+        filters=[{"name": "status", "label": "Status", "field": "is_active", "cast": lambda x: x == "1", "choices": [("1", "Active"), ("0", "Inactive")]}])
+    return render(request, "accounts/technician_list.html", {"listing": listing})

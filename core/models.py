@@ -83,3 +83,16 @@ class BusinessProfile(models.Model):
 
     def __str__(self):
         return self.business_name
+
+
+class ContactEnquiry(models.Model):
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    mobile = models.CharField(max_length=15, blank=True)
+    subject = models.CharField(max_length=150)
+    message = models.TextField()
+    is_handled = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

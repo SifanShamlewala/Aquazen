@@ -1,0 +1,7 @@
+{% extends "public_base.html" %}{% block title %}About Us{% endblock %}
+{% block content %}<section class="hero py-5"><div class="container"><h1 class="fw-bold">About {{ business.business_name }}</h1></div></section>
+<div class="container py-5"><div class="row g-4"><div class="col-lg-7"><h4 class="text-aq fw-bold">Who we are</h4>
+  <p>{{ business.business_name }} is a local dealer and service provider for home Reverse Osmosis (RO) water purifiers. We help families and small businesses get clean drinking water by selling, installing and maintaining RO systems.</p>
+  <h4 class="text-aq fw-bold mt-4">Our objectives</h4><ul><li>Keep every customer's purifier serviced on time.</li><li>Be transparent about charges, warranty and spare parts used.</li><li>Keep a complete history for every machine we install or service.</li></ul>
+  <h4 class="text-aq fw-bold mt-4">Maintenance &amp; repair</h4><p>Our technicians handle installation, general servicing, filter and membrane replacement, pump replacement, leakage repair and inspections, and we remind you before each service is due.</p></div>
+<div class="col-lg-5"><div class="card"><div class="card-body"><h5 class="text-aq fw-bold">Our service commitment</h5><ul class="mb-0"><li>Punctual, trained technicians</li><li>Genuine spare parts, recorded against your machine</li><li>Clear invoices and receipts</li><li>Timely maintenance and warranty reminders</li></ul></div></div></div></div></div>{% endblock %}

@@ -4,8 +4,8 @@ from django.utils.safestring import mark_safe
 
 register = template.Library()
 
-GREEN = {"active", "paid", "completed", "success", "sent", "approved", "in stock", "accepted", "ok"}
-AMBER = {"pending", "partially paid", "waiting", "under review", "expiring soon", "draft", "new", "in progress", "on hold", "failed_retry", "assigned", "issued"}
+GREEN = {"active", "paid", "completed", "success", "sent", "approved", "in stock", "accepted", "handled", "ok"}
+AMBER = {"pending", "partially paid", "waiting", "under review", "expiring soon", "draft", "new", "in progress", "on hold", "low stock", "open", "failed_retry", "assigned", "issued"}
 RED = {"inactive", "cancelled", "rejected", "failed", "expired", "overdue", "deactivated", "voided", "locked", "gave_up", "out of stock"}
 
 

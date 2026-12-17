@@ -23,7 +23,7 @@ OWNER_MENU = [
     ("Billing", [("Invoices", "billing:invoice_list", "receipt"), ("Payments", "billing:payment_list", "cash-coin")]),
     ("System", [
         ("Notifications", "notifications:list", "bell"), ("Reports", "reports:index", "graph-up"),
-        ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear"),
+        ("Enquiries", "core:enquiry_list", "chat-left-text"), ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear"),
         ("My Profile", "accounts:profile", "person-circle")]),
 ]
 

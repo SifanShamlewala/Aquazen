@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load aq %}{% block title %}{{ m.plural }}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item">Masters</li><li class="breadcrumb-item active">{{ m.plural }}</li>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0 text-aq"><i class="bi bi-{{ m.icon }}"></i> {{ m.plural }}</h4>
+  <a href="{{ create_url }}" class="btn btn-aq"><i class="bi bi-plus-lg"></i> Add {{ m.title|lower }}</a></div>
+<div class="card"><div class="card-body">{% include "partials/_listbar.html" %}
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr>
+  {% for c in m.columns %}{% if c.1 %}{% sort_th c.1 c.0 %}{% else %}<th>{{ c.0 }}</th>{% endif %}{% endfor %}<th class="text-end">Actions</th></tr></thead>
+<tbody>{% for r in rows %}<tr>
+  {% for val, kind in r.cells %}<td>{% if kind == 'badge' %}{{ val|status_badge }}{% elif forloop.first %}<a href="{{ r.detail_url }}" class="fw-semibold text-decoration-none">{{ val|default_if_none:"—" }}</a>{% else %}{{ val|default_if_none:"—"|default:"—" }}{% endif %}</td>{% endfor %}
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ r.detail_url }}" title="View"><i class="bi bi-eye"></i></a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ r.edit_url }}" title="Edit"><i class="bi bi-pencil"></i></a>
+    <form method="post" action="{{ r.toggle_url }}" class="d-inline" data-confirm="{% if r.active %}Deactivate{% else %}Activate{% endif %} {{ r.label }}?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn-sm btn-outline-{% if r.active %}danger{% else %}success{% endif %}" title="{% if r.active %}Deactivate{% else %}Activate{% endif %}"><i class="bi bi-{% if r.active %}toggle-on{% else %}toggle-off{% endif %}"></i></button></form></td></tr>
+{% empty %}<tr><td colspan="{{ m.columns|length|add:1 }}" class="text-center text-muted py-4">No records found.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/_pagination.html" %}</div></div>{% endblock %}

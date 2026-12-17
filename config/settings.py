@@ -19,6 +19,8 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "notifications",
+    "masters",
+    "customers",
 ]
 
 MIDDLEWARE = [
