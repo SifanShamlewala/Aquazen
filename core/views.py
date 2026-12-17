@@ -26,7 +26,8 @@ def admin_dashboard(request):
     since = timezone.now() - timedelta(days=1)
     prods = Product.objects.filter(is_active=True)
     inv_value = prods.aggregate(t=Sum(ExpressionWrapper(F("current_stock") * F("purchase_price"), output_field=DecimalField(max_digits=18, decimal_places=2))))["t"] or 0
-    low = prods.filter(current_stock__lte=F("min_stock_level"))
+    from inventory.services import low_stock_products
+    low = low_stock_products()  # available (physical - reserved) <= minimum
     stats = [
         ("Total Customers", Customer.objects.count(), "people", "primary"),
         ("Total Technicians", User.objects.filter(role__code="technician").count(), "person-gear", "info"),

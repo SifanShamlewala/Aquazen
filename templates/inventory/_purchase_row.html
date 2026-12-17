@@ -1,0 +1,7 @@
+<tr class="item-row"><td style="min-width:240px"><select name="product" class="form-select form-select-sm"><option value="">Select product…</option>
+  {% for p in products %}<option value="{{ p.pk }}" data-price="{{ p.purchase_price|floatformat:2 }}" data-tax="{{ p.tax_rate|floatformat:"-2" }}" {% if p.pk|stringformat:"s" == row.product %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}</select></td>
+  <td><input name="quantity" type="number" step="0.01" min="0" class="form-control form-control-sm" value="{{ row.quantity }}" style="min-width:80px"></td>
+  <td><input name="unit_price" type="number" step="0.01" min="0" class="form-control form-control-sm" value="{{ row.unit_price }}" style="min-width:100px"></td>
+  <td><input name="discount" type="number" step="0.01" min="0" class="form-control form-control-sm" value="{{ row.discount }}" style="min-width:90px"></td>
+  <td><input name="tax_rate" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm" value="{{ row.tax_rate }}" style="min-width:80px"></td>
+  <td class="text-end line-total">0.00</td><td><button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Remove"><i class="bi bi-x-lg"></i></button></td></tr>

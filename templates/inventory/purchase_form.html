@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{% if purchase %}Edit {{ purchase.purchase_number }}{% else %}New purchase{% endif %}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'inventory:purchase_list' %}">Purchases</a></li><li class="breadcrumb-item active">{% if purchase %}Edit {{ purchase.purchase_number }}{% else %}New{% endif %}</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">{% if purchase %}Edit draft {{ purchase.purchase_number }}{% else %}New purchase{% endif %}</h4>
+{% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-4"><label class="form-label">Supplier <span class="text-danger">*</span></label><select name="supplier" class="form-select" required><option value="">Select supplier…</option>{% for s in suppliers %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == form.supplier|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Purchase date <span class="text-danger">*</span></label><input type="date" name="purchase_date" class="form-control" required max="{{ today }}" value="{{ form.purchase_date }}"></div>
+  <div class="col-md-4"><label class="form-label">Supplier invoice number</label><input name="supplier_invoice_number" class="form-control" maxlength="60" value="{{ form.supplier_invoice_number|default:'' }}"></div>
+  <div class="col-12"><label class="form-label">Remarks</label><input name="remarks" class="form-control" value="{{ form.remarks|default:'' }}"></div></div></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Items</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+  <thead><tr><th>Product</th><th>Qty</th><th>Unit price (₹)</th><th>Discount (₹)</th><th>Tax %</th><th class="text-end">Line total</th><th></th></tr></thead>
+  <tbody id="rowsBody">{% for row in rows %}{% include "inventory/_purchase_row.html" %}{% endfor %}</tbody></table></div>
+  <div class="card-body d-flex flex-wrap justify-content-between gap-3"><button type="button" id="addRow" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg"></i> Add item</button>
+    <div class="text-end small">Subtotal ₹<span id="sumSub">0.00</span> · Discount ₹<span id="sumDisc">0.00</span> · Tax ₹<span id="sumTax">0.00</span><div class="fs-5 fw-bold">Grand total ₹<span id="sumGrand">0.00</span></div><div class="text-muted">Preview only – final totals are calculated on save.</div></div></div></div>
+<template id="rowTpl">{% include "inventory/_purchase_row.html" with row=blank %}</template>
+<div class="d-flex gap-2"><button class="btn btn-aq">Save as draft</button><a href="{% url 'inventory:purchase_list' %}" class="btn btn-light">Cancel</a></div></form>{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/rows.js' %}"></script>{% endblock %}

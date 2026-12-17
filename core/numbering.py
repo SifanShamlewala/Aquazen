@@ -27,6 +27,7 @@ FORMATS = {
     "adjustment": ("ADJ", True),
     "completion_report": ("SCR", True),
     "quotation": ("QTN", True),
+    "purchase_return": ("PRT", True),
 }
 
 

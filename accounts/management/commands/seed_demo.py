@@ -16,7 +16,7 @@ class Command(BaseCommand):
             Role.for_code(code)
         biz = BusinessProfile.get()
         if not biz.contact_number:
-            biz.address, biz.city, biz.state, biz.pincode = "ABC Road", "Pune", "Maharashtra", "411998"
+            biz.address, biz.city, biz.state, biz.pincode = "12 Lake View Road", "Bengaluru", "Karnataka", "560001"
             biz.contact_number, biz.business_email = "9876543210", "contact@aquazen.local"
             biz.save()
         demo = [("sifan", "sifan@aquazen.local", "owner", "Sifan (Owner)", "9000000001"),
@@ -37,3 +37,5 @@ class Command(BaseCommand):
         from masters.seed import seed_customers, seed_masters
         seed_masters()
         seed_customers()
+        from inventory.services import sync_opening_ledger
+        sync_opening_ledger()

@@ -14,7 +14,7 @@ OWNER_MENU = [
         ("Users", "accounts:user_list", "person-lock")]),
     ("Inventory", [
         ("Purchases", "inventory:purchase_list", "cart-plus"), ("Inventory", "inventory:inventory_dashboard", "boxes"),
-        ("Stock Ledger", "inventory:ledger", "journal-text")]),
+        ("Stock Ledger", "inventory:ledger", "journal-text"), ("Stock Adjustments", "inventory:adjustment_list", "sliders")]),
     ("Sales", [("Sales", "sales:sale_list", "bag-check"), ("RO Units", "machines:unit_list", "droplet-half")]),
     ("Service", [
         ("Service Requests", "service:request_list", "inbox"), ("Service Jobs", "service:job_list", "wrench-adjustable"),

@@ -87,7 +87,10 @@ class SupplierMaster(Master):
             errors["gstin"] = "GSTIN must be 15 letters/digits."
 
     def related(self, o):
-        return [{"title": "Products supplied", "headers": ["Code", "Product"], "rows": [[p.code, p.name] for p in o.products.all()[:25]]}]
+        from inventory.services import supplier_outstanding
+        pur = [[p.purchase_number, p.purchase_date.strftime("%d-%m-%Y"), p.get_status_display(), f"₹{p.grand_total:,.2f}", f"₹{p.balance:,.2f}"] for p in o.purchases.all()[:15]]
+        return [{"title": f"Purchase history (outstanding balance ₹{supplier_outstanding(o):,.2f})", "headers": ["Purchase", "Date", "Status", "Total", "Balance"], "rows": pur},
+                {"title": "Products supplied", "headers": ["Code", "Product"], "rows": [[p.code, p.name] for p in o.products.all()[:25]]}]
 
 
 class ProductMaster(Master):
@@ -144,6 +147,9 @@ class ProductMaster(Master):
         c["current_stock"] = c.get("opening_stock") or Decimal("0")
 
     def after_save(self, obj, created, request, previous):
+        if created:
+            from inventory.services import record_opening
+            record_opening(obj, request.user)
         if not created and previous:
             from audit import services as audit
             old_p, new_p = previous.get("purchase_price"), str(obj.purchase_price)

@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "notifications",
     "masters",
     "customers",
+    "inventory",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}New stock adjustment{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'inventory:adjustment_list' %}">Adjustments</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">New stock adjustment</h4>
+{% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" novalidate data-confirm="Post this adjustment? It becomes a permanent ledger entry.">{% csrf_token %}<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-4"><label class="form-label">Type <span class="text-danger">*</span></label><select name="adj_type" class="form-select">{% for k, t in types %}<option value="{{ k }}" {% if form.adj_type == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select><div class="form-text">Damaged = decrease only · Customer return = increase only.</div></div>
+  <div class="col-md-3"><label class="form-label">Date <span class="text-danger">*</span></label><input type="date" name="adj_date" class="form-control" value="{{ form.adj_date }}" required></div>
+  <div class="col-md-5"><label class="form-label">Reason <span class="text-danger">*</span></label><input name="reason" class="form-control" maxlength="300" value="{{ form.reason|default:'' }}" required></div></div></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Items</div><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Product</th><th>Change</th><th>Quantity</th><th></th></tr></thead><tbody id="rowsBody">
+{% for row in rows %}{% include "inventory/_adj_row.html" %}{% endfor %}</tbody></table></div><div class="card-body"><button type="button" id="addRow" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg"></i> Add item</button></div></div>
+<template id="rowTpl">{% include "inventory/_adj_row.html" with row=blank %}</template>
+<button class="btn btn-aq">Post adjustment</button> <a class="btn btn-light" href="{% url 'inventory:adjustment_list' %}">Cancel</a></form>{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/rows.js' %}"></script>{% endblock %}
