@@ -85,6 +85,7 @@ class Product(models.Model):
     code = models.CharField(max_length=30, unique=True)
     category = models.ForeignKey(ProductCategory, on_delete=models.PROTECT, related_name="products")
     brand = models.ForeignKey(ROBrand, null=True, blank=True, on_delete=models.PROTECT, related_name="products")
+    ro_model = models.ForeignKey("masters.ROModel", null=True, blank=True, on_delete=models.PROTECT, related_name="products")  # required for complete RO units
     product_type = models.CharField(max_length=20, choices=PRODUCT_TYPES)
     description = models.TextField(blank=True)
     unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="products")

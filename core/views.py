@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.db.models import Sum
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
@@ -22,7 +24,12 @@ def admin_dashboard(request):
     from django.db.models import DecimalField, ExpressionWrapper, F, Sum
     from customers.models import Customer
     from masters.models import Product
+    from billing.models import Invoice
+    from machines.models import ROUnit
+    from sales.models import Sale
     from .models import ContactEnquiry
+    open_inv = Invoice.objects.filter(status__in=["issued", "partially_paid", "overdue"])
+    outstanding = sum((i.outstanding for i in open_inv), 0)
     since = timezone.now() - timedelta(days=1)
     prods = Product.objects.filter(is_active=True)
     inv_value = prods.aggregate(t=Sum(ExpressionWrapper(F("current_stock") * F("purchase_price"), output_field=DecimalField(max_digits=18, decimal_places=2))))["t"] or 0
@@ -35,12 +42,18 @@ def admin_dashboard(request):
         ("Total Spare Parts", prods.exclude(product_type="complete_unit").count(), "gear-wide-connected", "info"),
         ("Total Inventory Value", f"₹{inv_value:,.2f}", "currency-rupee", "success"),
         ("Low Stock Items", low.count(), "exclamation-triangle", "warning"),
+        ("Registered RO Units", ROUnit.objects.count(), "droplet-half", "primary"),
+        ("Active RO Units", ROUnit.objects.filter(status="active").count(), "droplet-fill", "success"),
+        ("Total Sales", Sale.objects.filter(status="confirmed").count(), "bag-check", "primary"),
+        ("Total Sales Revenue", f"₹{Invoice.objects.filter(invoice_type='sale').exclude(status__in=['draft','cancelled']).aggregate(t=Sum('grand_total'))['t'] or 0:,.2f}", "graph-up-arrow", "success"),
+        ("Pending Payments", Invoice.objects.filter(status__in=["issued", "partially_paid", "overdue"]).count(), "hourglass-split", "warning"),
+        ("Total Outstanding", f"₹{outstanding:,.2f}", "exclamation-circle", "danger"),
         ("Open Enquiries", ContactEnquiry.objects.filter(is_handled=False).count(), "chat-left-text", "secondary"),
         ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "danger"),
     ]
     ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
-           "recent_notifications": Notification.objects.filter(user=request.user)[:6],
-           "quick_actions": [("Add Customer", "customers:customer_create", "person-plus"), ("Add Product", "masters:product_create", "box-seam"),
+           "recent_notifications": Notification.objects.filter(user=request.user)[:6], "recent_sales": Sale.objects.select_related("customer", "invoice")[:6],
+           "quick_actions": [("New Sale", "sales:sale_create", "bag-plus"), ("New Purchase", "inventory:purchase_create", "cart-plus"), ("Add Customer", "customers:customer_create", "person-plus"), ("Add Product", "masters:product_create", "box-seam"),
                              ("Add Technician", "accounts:technician_list", "person-gear"), ("Manage Services", "masters:service_list", "tools"),
                              ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear")]}
     return render(request, "core/admin_dashboard.html", ctx)

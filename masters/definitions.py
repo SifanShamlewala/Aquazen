@@ -99,7 +99,8 @@ class ProductMaster(Master):
     fields = [F("name", "Product name", required=True, maxlen=200),
               F("code", "Product code / SKU", unique=True, upper=True, maxlen=30, edit_readonly=True, help="Leave blank to auto-generate (PRD-0001). Cannot be changed later."),
               F("category", "Category", "fk", required=True, queryset=active(ProductCategory)), F("product_type", "Product type", "select", required=True, choices=PRODUCT_TYPES),
-              F("brand", "Brand", "fk", queryset=active(ROBrand)), F("unit", "Unit of measurement", "fk", required=True, queryset=active(Unit)),
+              F("brand", "Brand", "fk", queryset=active(ROBrand)), F("ro_model", "RO model (required for complete RO units)", "fk", queryset=active(ROModel)),
+              F("unit", "Unit of measurement", "fk", required=True, queryset=active(Unit)),
               F("purchase_price", "Purchase price (₹)", "decimal", required=True, min=0, max=10**8, default=Decimal("0")),
               F("selling_price", "Selling price (₹)", "decimal", required=True, min=0, max=10**8, default=Decimal("0")),
               F("tax_rate", "Tax rate (%)", "decimal", required=True, min=0, max=100, default=Decimal("18")),
@@ -114,7 +115,7 @@ class ProductMaster(Master):
     search_fields = ("name", "code", "category__name", "brand__name", "supplier__name")
     sort_map = {"code": "code", "name": "name", "category": "category__name", "type": "product_type", "stock": "current_stock", "price": "selling_price", "status": "is_active"}
     default_sort = "code"
-    detail = [("Code", "code"), ("Name", "name"), ("Category", "category.name"), ("Type", lambda o: o.get_product_type_display()), ("Brand", "brand.name"), ("Supplier", "supplier.name"),
+    detail = [("Code", "code"), ("Name", "name"), ("Category", "category.name"), ("Type", lambda o: o.get_product_type_display()), ("Brand", "brand.name"), ("RO model", "ro_model.name"), ("Supplier", "supplier.name"),
               ("Unit", "unit.name"), ("Purchase price", lambda o: fmt(o.purchase_price)), ("Selling price", lambda o: fmt(o.selling_price)), ("Tax rate", lambda o: f"{o.tax_rate:g}%"),
               ("Opening stock", lambda o: f"{o.opening_stock:g}"), ("Current stock", lambda o: f"{o.current_stock:g} {o.unit.name}"), ("Stock status", lambda o: o.stock_status, "badge"),
               ("Minimum stock level", lambda o: f"{o.min_stock_level:g}"), ("Reorder level", lambda o: f"{o.reorder_level:g}"), ("Description", "description"),
@@ -138,6 +139,10 @@ class ProductMaster(Master):
         return qs
 
     def validate_extra(self, c, inst, errors):
+        if c.get("product_type") == "complete_unit" and not c.get("ro_model") and "ro_model" not in errors:
+            errors["ro_model"] = "Select the RO model for a complete RO unit (needed to register machines when sold)."
+        if c.get("ro_model") and c.get("product_type") not in (None, "", "complete_unit"):
+            errors["ro_model"] = "RO model applies only to complete RO units."
         if c.get("reorder_level") is not None and c.get("min_stock_level") is not None and "reorder_level" not in errors and c["reorder_level"] < c["min_stock_level"]:
             errors["reorder_level"] = "Reorder level should not be below the minimum stock level."
 

@@ -43,3 +43,12 @@ def page_url(context, number):
     params = context["request"].GET.copy()
     params["page"] = number
     return "?" + params.urlencode()
+
+
+@register.filter
+def rs(value):
+    """PDF-safe money (standard PDF fonts have no rupee glyph)."""
+    try:
+        return "Rs. {:,.2f}".format(float(value))
+    except (TypeError, ValueError):
+        return "Rs. 0.00"

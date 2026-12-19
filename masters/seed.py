@@ -38,12 +38,12 @@ def seed_masters():
     m3 = ROModel.objects.create(brand=hyd, name="Max 10L", model_number="HM-UVUF10", ro_type="ro_uv_uf", tank_capacity=10, purification_technology="RO + UV + UF", warranty_months=18, filter_interval_days=150)
     s1 = Supplier.objects.create(name="Clearflow Distributors", contact_person="Mohan Rao", mobile="9845012345", email="sales@clearflow.example", address="Industrial Estate, Bengaluru", gstin="29ABCDE1234F1Z5")
     s2 = Supplier.objects.create(name="Spare Hub Traders", contact_person="Priya Nair", mobile="9845054321", email="orders@sparehub.example", address="Chickpet, Bengaluru")
-    P = lambda name, cat, typ, unit, buy, sell, op, mn, ro, sup, brand=None: Product.objects.create(
+    P = lambda name, cat, typ, unit, buy, sell, op, mn, ro, sup, brand=None, model=None: Product.objects.create(ro_model=model, 
         name=name, code=next_number("product"), category=cats[cat], product_type=typ, unit=units[unit], purchase_price=D(buy), selling_price=D(sell),
         opening_stock=D(op), current_stock=D(op), min_stock_level=D(mn), reorder_level=D(ro), supplier=sup, brand=brand)
-    P("AquaPure Pure 7L RO+UV Purifier", "Complete RO Systems", "complete_unit", "Unit", 9500, 12500, 6, 2, 3, s1, aqp)
-    P("AquaPure Pure Compact RO Purifier", "Complete RO Systems", "complete_unit", "Unit", 7000, 9500, 4, 2, 3, s1, aqp)
-    P("HydroMax Max 10L RO+UV+UF Purifier", "Complete RO Systems", "complete_unit", "Unit", 12500, 16500, 3, 1, 2, s1, hyd)
+    P("AquaPure Pure 7L RO+UV Purifier", "Complete RO Systems", "complete_unit", "Unit", 9500, 12500, 6, 2, 3, s1, aqp, m1)
+    P("AquaPure Pure Compact RO Purifier", "Complete RO Systems", "complete_unit", "Unit", 7000, 9500, 4, 2, 3, s1, aqp, m2)
+    P("HydroMax Max 10L RO+UV+UF Purifier", "Complete RO Systems", "complete_unit", "Unit", 12500, 16500, 3, 1, 2, s1, hyd, m3)
     P("RO Membrane 75 GPD", "RO Membranes", "spare_part", "Piece", 550, 900, 20, 5, 8, s2)
     P("Sediment Filter 10 inch", "Sediment Filters", "filter", "Piece", 60, 150, 40, 10, 15, s2)
     P("Activated Carbon Filter", "Carbon Filters", "filter", "Piece", 90, 220, 3, 8, 12, s2)

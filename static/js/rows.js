@@ -11,8 +11,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var cell = tr.querySelector('.line-total'); if (cell) cell.textContent = (taxable + tx).toFixed(2);
       sub += gross; disc += d; tax += tx;
     });
+    var chargeRate = parseFloat(body.dataset.chargeTax || '0');
+    var charges = 0; document.querySelectorAll('.charge-input').forEach(function (c) { charges += num(c); });
+    if (charges) { tax += charges * chargeRate / 100; }
     var set = function (id, val) { var e = document.getElementById(id); if (e) e.textContent = val.toFixed(2); };
-    set('sumSub', sub); set('sumDisc', disc); set('sumTax', tax); set('sumGrand', sub - disc + tax);
+    set('sumSub', sub); set('sumDisc', disc); set('sumTax', tax); set('sumGrand', sub - disc + tax + charges);
   }
   function addRow() { body.insertAdjacentHTML('beforeend', tpl.innerHTML); recalc(); }
   document.getElementById('addRow').addEventListener('click', addRow);
@@ -24,14 +27,18 @@ document.addEventListener('DOMContentLoaded', function () {
   body.addEventListener('change', function (e) {
     if (e.target.name === 'product') {
       var o = e.target.selectedOptions[0], tr = e.target.closest('tr');
-      if (o && o.dataset.price !== undefined && tr.querySelector('[name=unit_price]')) {
-        if (!tr.querySelector('[name=unit_price]').value) tr.querySelector('[name=unit_price]').value = o.dataset.price;
-        if (tr.querySelector('[name=tax_rate]') && !tr.querySelector('[name=tax_rate]').value) tr.querySelector('[name=tax_rate]').value = o.dataset.tax;
+      var up = tr.querySelector('[name=unit_price]'), tx = tr.querySelector('[name=tax_rate]');
+      if (o && o.dataset.price !== undefined && up) {
+        if (up.dataset.auto || !up.value) up.value = o.dataset.price;
+        if (tx && (tx.dataset.auto || !tx.value)) tx.value = o.dataset.tax;
       }
+      var sr = tr.querySelector('[name=serials]'); if (sr && o) sr.readOnly = (o.dataset.serial !== '1'); if (sr && sr.readOnly) sr.value = '';
       var s = tr.querySelector('.stock-note'); if (s && o) s.textContent = o.dataset.stock ? 'Stock: ' + o.dataset.stock : '';
     }
     recalc();
   });
   body.addEventListener('input', recalc);
+  document.querySelectorAll('.charge-input').forEach(function (c) { c.addEventListener('input', recalc); });
+  body.querySelectorAll('select[name=product]').forEach(function (sel) { sel.dispatchEvent(new Event('change', { bubbles: true })); });
   recalc();
 });

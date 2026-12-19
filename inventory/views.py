@@ -21,31 +21,15 @@ MAX_ROWS = 60
 BLANK = {"product": "", "quantity": "", "unit_price": "", "discount": "0", "tax_rate": "", "direction": "out"}
 
 
-def _dec(raw, label, errs, *, min_=None, positive=False, max_=10**8):
-    raw = (raw or "").strip()
-    try:
-        x = Decimal(raw)
-        if not x.is_finite():
-            raise InvalidOperation
-    except (InvalidOperation, ValueError):
-        errs.append(f"{label}: enter a valid number.")
-        return None
-    if positive and x <= 0:
-        errs.append(f"{label}: must be greater than zero.")
-    elif min_ is not None and x < min_:
-        errs.append(f"{label}: cannot be negative.")
-    elif x > max_:
-        errs.append(f"{label}: value too large.")
-    return x
+from core.parsing import parse_date_field, parse_decimal  # noqa: E402
+
+
+def _dec(raw, label, errs, **kw):
+    return parse_decimal(raw, label, errs, **kw)
 
 
 def _date(raw, label, errs, allow_future=False):
-    d = v.parse_date(raw)
-    if not d:
-        errs.append(f"{label}: enter a valid date.")
-    elif not allow_future and d > timezone.localdate():
-        errs.append(f"{label}: cannot be in the future.")
-    return d
+    return parse_date_field(raw, label, errs, allow_future)
 
 
 def _product_options():

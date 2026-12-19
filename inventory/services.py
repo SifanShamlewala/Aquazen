@@ -14,16 +14,12 @@ from notifications.services import notify_owners
 from .models import (Purchase, PurchaseItem, PurchaseReturn, PurchaseReturnItem, StockAdjustment, StockAdjustmentItem, StockReservation,
                      StockTransaction, SupplierPayment)
 
-TWO = Decimal("0.01")
-ZERO = Decimal("0")
+from core.money import TWO, ZERO, q2  # noqa: E402
+from core.money import compute_line as _compute_line  # noqa: E402
 
 
 class StockError(Exception):
     """Business-rule violation (shown to the user)."""
-
-
-def q2(x):
-    return Decimal(x).quantize(TWO, rounding=ROUND_HALF_UP)
 
 
 # ------------------------------------------------------------------ availability
@@ -152,13 +148,10 @@ def issue_reservation(res, *, txn_type, user=None):
 
 # ------------------------------------------------------------------ purchase maths
 def compute_line(qty, unit_price, discount, tax_rate):
-    gross = q2(Decimal(qty) * Decimal(unit_price))
-    discount = q2(discount)
-    if discount > gross:
-        raise StockError("Line discount cannot exceed the line amount.")
-    taxable = gross - discount
-    tax = q2(taxable * Decimal(tax_rate) / 100)
-    return {"gross": gross, "discount": discount, "taxable": taxable, "tax": tax, "total": taxable + tax}
+    try:
+        return _compute_line(qty, unit_price, discount, tax_rate)
+    except ValueError as e:
+        raise StockError(str(e))
 
 
 @transaction.atomic

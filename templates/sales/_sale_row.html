@@ -1,0 +1,8 @@
+<tr class="item-row"><td style="min-width:230px"><select name="product" class="form-select form-select-sm"><option value="">Select product…</option>
+ {% for p in products %}<option value="{{ p.pk }}" data-price="{{ p.selling_price|floatformat:2 }}" data-tax="{{ p.tax_rate|floatformat:"-2" }}" data-stock="{{ p.current_stock|floatformat:"-2" }}" data-serial="{% if p.product_type == 'complete_unit' %}1{% else %}0{% endif %}" {% if p.pk|stringformat:"s" == row.product %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}</select><div class="small text-muted stock-note"></div></td>
+ <td><input name="quantity" type="number" step="1" min="0" class="form-control form-control-sm" value="{{ row.quantity }}" style="min-width:70px"></td>
+ <td><input name="unit_price" type="number" class="form-control form-control-sm bg-light" value="" readonly data-auto="1" tabindex="-1" style="min-width:95px"></td>
+ <td><input name="discount" type="number" step="0.01" min="0" class="form-control form-control-sm" value="{{ row.discount }}" style="min-width:85px"></td>
+ <td><input name="tax_rate" type="number" class="form-control form-control-sm bg-light" value="" readonly data-auto="1" tabindex="-1" style="min-width:65px"></td>
+ <td style="min-width:200px"><input name="serials" class="form-control form-control-sm" value="{{ row.serials }}" placeholder="Serial no(s), comma-separated"></td>
+ <td class="text-end line-total">0.00</td><td><button type="button" class="btn btn-sm btn-outline-danger remove-row"><i class="bi bi-x-lg"></i></button></td></tr>
