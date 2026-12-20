@@ -90,7 +90,7 @@ def customer_create(request):
 def customer_detail(request, pk):
     c = get_object_or_404(Customer.objects.select_related("user"), pk=pk)
     notes = Notification.objects.filter(user=c.user)[:10] if c.user_id else []
-    return render(request, "customers/detail.html", {"c": c, "notes": notes})
+    return render(request, "customers/detail.html", {"c": c, "notes": notes, "units": c.ro_units.select_related("ro_model__brand")[:10], "invoices": c.invoices.all()[:10], "requests": c.service_requests.select_related("ro_unit")[:10], "warranties": c.warranties.select_related("ro_unit")[:10]})
 
 
 @owner_required

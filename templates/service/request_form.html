@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}New service request{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'service:request_list' %}">Service Requests</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">New service request <small class="text-muted">(on behalf of a customer)</small></h4>
+{% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><div class="card-body"><form method="post" enctype="multipart/form-data" novalidate class="row g-3">{% csrf_token %}{% include "service/_unit_picker.html" %}
+<div class="col-md-4"><label class="form-label">Request type</label><select name="request_type" class="form-select">{% for k, t in types %}<option value="{{ k }}" {% if form.request_type == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Problem category</label><select name="problem_category" class="form-select">{% for k, t in categories %}<option value="{{ k }}" {% if form.problem_category == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label">Priority</label><select name="priority" class="form-select">{% for k, t in priorities %}<option value="{{ k }}" {% if form.priority == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label">Preferred visit</label><input type="date" name="preferred_date" min="{{ today }}" value="{{ form.preferred_date }}" class="form-control"></div>
+<div class="col-12"><label class="form-label">Problem description <span class="text-danger">*</span></label><textarea name="problem_description" rows="3" class="form-control" required>{{ form.problem_description }}</textarea></div>
+<div class="col-md-8"><label class="form-label">Service address (blank = machine's installation address)</label><input name="service_address" class="form-control" value="{{ form.service_address }}"></div>
+<div class="col-md-4"><label class="form-label">Problem photos (up to 3)</label><input type="file" name="images" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control"></div>
+<div class="col-12 d-flex gap-2"><button class="btn btn-aq">Create request</button><a href="{% url 'service:request_list' %}" class="btn btn-light">Cancel</a></div></form></div></div>{% endblock %}

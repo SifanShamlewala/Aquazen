@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}{{ rep.report_number }}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">{{ rep.report_number }}</li>{% endblock %}
+{% block content %}<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0 text-aq">Completion report {{ rep.report_number }}</h4><a class="btn btn-outline-secondary" href="{% url 'service:report_pdf' rep.pk %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>
+<div class="card mb-3"><div class="card-body">{% with biz=business %}{% include "service/_report_body.html" %}{% endwith %}</div></div>{% if images %}<div class="card"><div class="card-header bg-white fw-semibold">Photographs</div><div class="card-body">{% include "service/_images.html" %}</div></div>{% endif %}{% endblock %}

@@ -27,6 +27,7 @@ def admin_dashboard(request):
     from billing.models import Invoice
     from machines.models import ROUnit
     from sales.models import Sale
+    from service.models import ServiceJob, ServiceRequest
     from .models import ContactEnquiry
     open_inv = Invoice.objects.filter(status__in=["issued", "partially_paid", "overdue"])
     outstanding = sum((i.outstanding for i in open_inv), 0)
@@ -48,11 +49,17 @@ def admin_dashboard(request):
         ("Total Sales Revenue", f"₹{Invoice.objects.filter(invoice_type='sale').exclude(status__in=['draft','cancelled']).aggregate(t=Sum('grand_total'))['t'] or 0:,.2f}", "graph-up-arrow", "success"),
         ("Pending Payments", Invoice.objects.filter(status__in=["issued", "partially_paid", "overdue"]).count(), "hourglass-split", "warning"),
         ("Total Outstanding", f"₹{outstanding:,.2f}", "exclamation-circle", "danger"),
+        ("Total Service Requests", ServiceRequest.objects.count(), "inbox", "primary"),
+        ("Pending Service Requests", ServiceRequest.objects.filter(status__in=["new", "under_review", "approved"]).count(), "hourglass-split", "warning"),
+        ("Active Repair Jobs", ServiceJob.objects.filter(job_type="repair", status__in=ServiceJob.ACTIVE).count(), "wrench-adjustable", "info"),
+        ("Completed Service Jobs", ServiceJob.objects.filter(status="completed").count(), "check2-circle", "success"),
         ("Open Enquiries", ContactEnquiry.objects.filter(is_handled=False).count(), "chat-left-text", "secondary"),
         ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "danger"),
     ]
     ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
            "recent_notifications": Notification.objects.filter(user=request.user)[:6], "recent_sales": Sale.objects.select_related("customer", "invoice")[:6],
+           "recent_requests": ServiceRequest.objects.select_related("customer")[:6], "recent_completed": ServiceJob.objects.filter(status="completed").select_related("customer", "technician__profile").order_by("-completed_at")[:6],
+           "pending_assign": ServiceRequest.objects.filter(status__in=["approved", "waiting_customer"]).exclude(jobs__status__in=ServiceJob.ACTIVE).select_related("customer").distinct()[:6],
            "quick_actions": [("New Sale", "sales:sale_create", "bag-plus"), ("New Purchase", "inventory:purchase_create", "cart-plus"), ("Add Customer", "customers:customer_create", "person-plus"), ("Add Product", "masters:product_create", "box-seam"),
                              ("Add Technician", "accounts:technician_list", "person-gear"), ("Manage Services", "masters:service_list", "tools"),
                              ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear")]}
@@ -61,7 +68,15 @@ def admin_dashboard(request):
 
 @technician_required
 def technician_dashboard(request):
-    return render(request, "core/technician_dashboard.html", {"notifications": Notification.objects.filter(user=request.user)[:6]})
+    from service.models import ServiceJob
+    jobs = ServiceJob.objects.filter(technician=request.user)
+    today = timezone.localdate()
+    stats = [("Total Assigned Jobs", jobs.count(), "briefcase", "primary"), ("Today's Jobs", jobs.filter(scheduled_date=today, status__in=ServiceJob.ACTIVE).count(), "calendar-day", "info"),
+             ("Pending Jobs", jobs.filter(status__in=["assigned", "accepted"]).count(), "hourglass-split", "warning"), ("In-Progress Jobs", jobs.filter(status__in=["in_progress", "on_hold", "waiting_spare_parts", "waiting_customer", "rejected_for_rework", "submitted_for_review"]).count(), "wrench-adjustable", "info"),
+             ("Completed Jobs", jobs.filter(status="completed").count(), "check2-circle", "success"), ("Rescheduled Jobs", jobs.filter(reschedule_count__gt=0).count(), "calendar2-week", "secondary"),
+             ("Cancelled Jobs", jobs.filter(status="cancelled").count(), "x-circle", "danger")]
+    upcoming = jobs.filter(status__in=ServiceJob.ACTIVE).select_related("customer").order_by("scheduled_date", "scheduled_time")[:6]
+    return render(request, "core/technician_dashboard.html", {"notifications": Notification.objects.filter(user=request.user)[:6], "stats": stats, "upcoming": upcoming})
 
 
 @customer_required

@@ -1,6 +1,8 @@
 {% extends "base.html" %}{% block title %}Dashboard{% endblock %}
 {% block breadcrumbs %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
 {% block content %}<h4 class="text-aq mb-3">Welcome, {{ request.user.display_name }}</h4>
+<div class="row g-3 mb-4">{% for label, value, icon, color in stats %}{% include "partials/_stat_card.html" %}{% endfor %}</div>
+<div class="card mb-4"><div class="card-header bg-white fw-semibold">Upcoming jobs</div><ul class="list-group list-group-flush small">{% for j in upcoming %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'service:my_job_detail' j.pk %}">{{ j.job_number }}</a> · {{ j.customer.name }}<div class="text-muted">{{ j.scheduled_date|date:"d-m-Y" }} · {{ j.get_job_type_display }}</div></span><span>{{ j.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-muted">No open jobs.</li>{% endfor %}</ul></div>
 <div class="row g-3"><div class="col-lg-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold mb-2">Your account</div>
   <div class="small">Role: {{ request.user.role.name }}</div><div class="small">Email: {{ request.user.email }}</div><div class="small">Mobile: {{ request.user.mobile|default:"—" }}</div>
   <a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'accounts:profile' %}">Manage profile</a></div></div></div>

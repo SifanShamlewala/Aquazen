@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views
+app_name = "service"
+urlpatterns = [
+    path("requests/", views.request_list, name="request_list"),
+    path("requests/new/", views.request_create, name="request_create"),
+    path("requests/<int:pk>/", views.request_detail, name="request_detail"),
+    path("requests/<int:pk>/action/", views.request_action, name="request_action"),
+    path("requests/<int:pk>/coverage/", views.request_coverage, name="request_coverage"),
+    path("jobs/", views.job_list, name="job_list"),
+    path("jobs/new/", views.job_create, name="job_create"),
+    path("jobs/<int:pk>/", views.job_detail, name="job_detail"),
+    path("jobs/<int:pk>/edit/", views.job_edit, name="job_edit"),
+    path("jobs/<int:pk>/assign/", views.job_assign, name="job_assign"),
+    path("jobs/<int:pk>/cancel/", views.job_cancel, name="job_cancel"),
+    path("jobs/<int:pk>/review/", views.job_review, name="job_review"),
+    path("assignment/", views.assignment, name="assignment"),
+    path("photo/<int:pk>/", views.photo, name="photo"),
+    path("reports/<int:pk>/", views.report_detail, name="report_detail"),
+    path("reports/<int:pk>/pdf/", views.report_pdf, name="report_pdf"),
+    path("my/jobs/", views.my_jobs, name="my_jobs"),
+    path("my/history/", views.my_job_history, name="my_job_history"),
+    path("my/reports/", views.my_reports, name="my_reports"),
+    path("my/jobs/<int:pk>/", views.my_job_detail, name="my_job_detail"),
+    path("my/jobs/<int:pk>/action/", views.my_job_action, name="my_job_action"),
+    path("my/jobs/<int:pk>/work/", views.my_job_work, name="my_job_work"),
+    path("my/jobs/<int:pk>/part/add/", views.my_job_part_add, name="my_job_part_add"),
+    path("my/jobs/<int:pk>/part/<int:part_id>/remove/", views.my_job_part_remove, name="my_job_part_remove"),
+    path("my/jobs/<int:pk>/photo/", views.my_job_photo, name="my_job_photo"),
+    path("my/jobs/<int:pk>/confirm/", views.my_job_confirm, name="my_job_confirm"),
+    path("my/jobs/<int:pk>/submit/", views.my_job_submit, name="my_job_submit"),
+]

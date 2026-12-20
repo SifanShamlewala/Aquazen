@@ -92,7 +92,7 @@ def unit_create(request):
 def unit_detail(request, pk):
     u = get_object_or_404(ROUnit.objects.select_related("customer", "ro_model__brand", "installation_technician__profile", "purchase_invoice", "product"), pk=pk)
     from billing.models import Invoice
-    ctx = {"u": u, "warranties": u.warranties.all(), "history": u.history.select_related("changed_by"), "statuses": ROUnit.STATUS, "today": timezone.localdate().isoformat(),
+    ctx = {"u": u, "requests": u.service_requests.all()[:8], "jobs": u.service_jobs.select_related("technician__profile").all()[:8], "warranties": u.warranties.all(), "history": u.history.select_related("changed_by"), "statuses": ROUnit.STATUS, "today": timezone.localdate().isoformat(),
            "customers": Customer.objects.filter(status="active").exclude(pk=u.customer_id).order_by("name")}
     return render(request, "machines/unit_detail.html", ctx)
 
