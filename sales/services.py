@@ -163,6 +163,8 @@ def confirm_sale(sale_id, *, user=None, payment_amount=0, payment_method="", ref
 def _notify(sale, inv, pay):
     u = sale.customer.user
     if not u:
+        if pay:
+            billing.notify_payment(pay)
         return
     notify(u, "RO purchase confirmed", f"Thank you! Your purchase {sale.sale_number} is confirmed. Total ₹{sale.grand_total:,.2f}."
            + (" Installation will be scheduled shortly." if sale.include_installation else ""), notif_type="sale", module="sales", record_id=sale.pk, record_ref=sale.sale_number,
@@ -170,8 +172,7 @@ def _notify(sale, inv, pay):
     notify(u, "Invoice generated", f"Invoice {inv.invoice_number} for ₹{inv.grand_total:,.2f} has been generated. Outstanding: ₹{inv.outstanding:,.2f}.", notif_type="invoice",
            module="billing", record_id=inv.pk, record_ref=inv.invoice_number, dedupe_key=f"invoice_generated:{inv.pk}")
     if pay:
-        notify(u, "Payment successful", f"We received ₹{pay.amount:,.2f} against invoice {inv.invoice_number}. Payment no. {pay.payment_number}.", notif_type="payment",
-               module="billing", record_id=pay.pk, record_ref=pay.payment_number, dedupe_key=f"payment_success:{pay.pk}")
+        billing.notify_payment(pay)
 
 
 @transaction.atomic

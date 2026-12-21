@@ -7,7 +7,7 @@ OWNER_MENU = [
     ("Masters", [
         ("Brands", "masters:brand_list", "tags"), ("RO Models", "masters:model_list", "diagram-3"),
         ("Categories", "masters:category_list", "collection"), ("Products", "masters:product_list", "box-seam"),
-        ("Units", "masters:unit_list", "rulers"), ("Services", "masters:service_list", "tools"),
+        ("Units", "masters:unit_list", "rulers"), ("Filters & Components", "maintenance:component_list", "funnel"), ("Services", "masters:service_list", "tools"),
         ("Suppliers", "masters:supplier_list", "truck")]),
     ("People", [
         ("Customers", "customers:customer_list", "people"), ("Technicians", "accounts:technician_list", "person-gear"),

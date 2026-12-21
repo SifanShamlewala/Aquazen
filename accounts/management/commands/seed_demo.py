@@ -39,3 +39,5 @@ class Command(BaseCommand):
         seed_customers()
         from inventory.services import sync_opening_ledger
         sync_opening_ledger()
+        from maintenance.seed import seed_components
+        seed_components()

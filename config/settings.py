@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "machines",
     "sales",
     "service.apps.ServiceConfig",
+    "maintenance.apps.MaintenanceConfig",
 ]
 
 MIDDLEWARE = [

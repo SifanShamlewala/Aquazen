@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from customers.models import Customer
 
-_FROZEN = ("customer_id", "invoice_type", "invoice_date", "subtotal", "discount_total", "tax_total", "other_charges", "grand_total", "invoice_number")
+_FROZEN = ("service_job_id", "customer_id", "invoice_type", "invoice_date", "subtotal", "discount_total", "tax_total", "other_charges", "grand_total", "invoice_number")
 
 
 class _NoDeleteQS(models.QuerySet):
@@ -31,6 +31,8 @@ class Invoice(models.Model):
     adjustment_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)  # credit notes / approved adjustments
     status = models.CharField(max_length=15, choices=STATUS, default="draft", db_index=True)
     notes = models.TextField(blank=True)
+    service_job = models.ForeignKey("service.ServiceJob", null=True, blank=True, on_delete=models.PROTECT, related_name="invoices")
+    ro_unit = models.ForeignKey("machines.ROUnit", null=True, blank=True, on_delete=models.PROTECT, related_name="invoices")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     issued_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -39,7 +41,8 @@ class Invoice(models.Model):
 
     class Meta:
         ordering = ["-id"]
-        constraints = [models.CheckConstraint(condition=Q(grand_total__gte=0, paid_amount__gte=0), name="ck_invoice_amounts")]
+        constraints = [models.CheckConstraint(condition=Q(grand_total__gte=0, paid_amount__gte=0), name="ck_invoice_amounts"),
+                       models.UniqueConstraint(fields=["service_job"], condition=Q(service_job__isnull=False) & ~Q(status="cancelled"), name="uq_one_live_invoice_per_job")]
 
     @property
     def outstanding(self):
@@ -102,6 +105,7 @@ class Payment(models.Model):
     transaction_reference = models.CharField(max_length=60, blank=True)
     gateway_response = models.TextField(blank=True)
     remarks = models.CharField(max_length=300, blank=True)
+    receipt_number = models.CharField(max_length=24, null=True, blank=True, unique=True)   # assigned when the payment succeeds
     request_token = models.CharField(max_length=64, null=True, blank=True, unique=True)  # duplicate-submit guard
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -109,3 +113,30 @@ class Payment(models.Model):
     class Meta:
         ordering = ["-id"]
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="ck_payment_amount_pos")]
+
+
+class PaymentTransaction(models.Model):
+    """One row per gateway interaction (MockGateway attempt or later verification of a pending payment)."""
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="transactions")
+    reference = models.CharField(max_length=40, unique=True)
+    gateway = models.CharField(max_length=30, default="MockGateway")
+    status = models.CharField(max_length=8, choices=Payment.STATUS)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    response = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+
+class CreditNote(models.Model):
+    credit_note_number = models.CharField(max_length=24, unique=True)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="credit_notes")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="ck_creditnote_amount_pos")]

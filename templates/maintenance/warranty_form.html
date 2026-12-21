@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{% if w %}Edit {{ w.warranty_number }}{% else %}Add warranty{% endif %}{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'maintenance:warranty_list' %}">Warranties</a></li><li class="breadcrumb-item active">{% if w %}Edit{% else %}Add{% endif %}</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">{% if w %}Edit {{ w.warranty_number }}{% else %}Add warranty{% endif %}</h4>{% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><div class="card-body"><form method="post" novalidate class="row g-3">{% csrf_token %}
+{% if w %}<div class="col-md-6"><label class="form-label">Machine</label><input class="form-control" value="{{ w.ro_unit.unit_id }} · {{ w.serial_number }}" disabled></div>{% else %}<div class="col-md-6"><label class="form-label">Machine <span class="text-danger">*</span></label><select name="ro_unit" class="form-select" required><option value="">Select machine…</option>{% for u in units %}<option value="{{ u.pk }}" {% if u.pk|stringformat:"s" == form.ro_unit %}selected{% endif %}>{{ u.unit_id }} · {{ u.customer.name }} · {{ u.serial_number }}</option>{% endfor %}</select></div>{% endif %}
+<div class="col-md-6"><label class="form-label">Type</label><select name="warranty_type" class="form-select">{% for k, t in types %}<option value="{{ k }}" {% if form.warranty_type == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+{% include "partials/_field.html" with name="start_date" label="Start date" type="date" value=form.start_date col="col-md-6" help="Blank start and end = Not started." %}
+{% include "partials/_field.html" with name="end_date" label="End date" type="date" value=form.end_date col="col-md-6" %}
+{% include "partials/_field.html" with name="terms" label="Warranty terms" value=form.terms col="col-12" %}
+<div class="col-12 d-flex gap-2"><button class="btn btn-aq">Save</button><a class="btn btn-light" href="{% url 'maintenance:warranty_list' %}">Cancel</a></div></form></div></div>{% endblock %}

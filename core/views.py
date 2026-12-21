@@ -28,6 +28,11 @@ def admin_dashboard(request):
     from machines.models import ROUnit
     from sales.models import Sale
     from service.models import ServiceJob, ServiceRequest
+    from billing.models import Payment
+    from machines.models import Warranty
+    from maintenance.models import MaintenanceSchedule
+    today = timezone.localdate()
+    soon = today + timedelta(days=30)
     from .models import ContactEnquiry
     open_inv = Invoice.objects.filter(status__in=["issued", "partially_paid", "overdue"])
     outstanding = sum((i.outstanding for i in open_inv), 0)
@@ -53,13 +58,17 @@ def admin_dashboard(request):
         ("Pending Service Requests", ServiceRequest.objects.filter(status__in=["new", "under_review", "approved"]).count(), "hourglass-split", "warning"),
         ("Active Repair Jobs", ServiceJob.objects.filter(job_type="repair", status__in=ServiceJob.ACTIVE).count(), "wrench-adjustable", "info"),
         ("Completed Service Jobs", ServiceJob.objects.filter(status="completed").count(), "check2-circle", "success"),
+        ("Upcoming Filter Replacements", MaintenanceSchedule.objects.filter(status="scheduled", due_date__lte=soon, ro_unit__status__in=["active", "under_maintenance"]).count(), "calendar-check", "info"),
+        ("Expiring Warranties", Warranty.objects.filter(is_voided=False, end_date__gte=today, end_date__lte=soon).count(), "shield-exclamation", "warning"),
         ("Open Enquiries", ContactEnquiry.objects.filter(is_handled=False).count(), "chat-left-text", "secondary"),
         ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "danger"),
     ]
     ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
            "recent_notifications": Notification.objects.filter(user=request.user)[:6], "recent_sales": Sale.objects.select_related("customer", "invoice")[:6],
            "recent_requests": ServiceRequest.objects.select_related("customer")[:6], "recent_completed": ServiceJob.objects.filter(status="completed").select_related("customer", "technician__profile").order_by("-completed_at")[:6],
-           "pending_assign": ServiceRequest.objects.filter(status__in=["approved", "waiting_customer"]).exclude(jobs__status__in=ServiceJob.ACTIVE).select_related("customer").distinct()[:6],
+           "upcoming_maint": MaintenanceSchedule.objects.filter(status="scheduled", ro_unit__status__in=["active", "under_maintenance"]).select_related("ro_unit__customer", "component_type").order_by("due_date")[:6],
+           "expiring_warranties": Warranty.objects.filter(is_voided=False, end_date__gte=today, end_date__lte=today + timedelta(days=60)).select_related("customer", "ro_unit").order_by("end_date")[:6],
+           "recent_payments": Payment.objects.select_related("customer", "invoice")[:6], "pending_assign": ServiceRequest.objects.filter(status__in=["approved", "waiting_customer"]).exclude(jobs__status__in=ServiceJob.ACTIVE).select_related("customer").distinct()[:6],
            "quick_actions": [("New Sale", "sales:sale_create", "bag-plus"), ("New Purchase", "inventory:purchase_create", "cart-plus"), ("Add Customer", "customers:customer_create", "person-plus"), ("Add Product", "masters:product_create", "box-seam"),
                              ("Add Technician", "accounts:technician_list", "person-gear"), ("Manage Services", "masters:service_list", "tools"),
                              ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear")]}

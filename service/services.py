@@ -72,9 +72,11 @@ def _label(choices, key):
 
 
 def warranty_summary(unit):
-    """Product warranty (+ component warranties once tracked) for display during request processing (§16.4)."""
+    """Product + component warranties for display and coverage checks during request processing (§16.4)."""
     w = unit.product_warranty
-    return {"warranty": w, "status": w.status if w else "none", "covered": bool(w and w.status in ("active", "expiring_soon"))}
+    comps = [c for c in unit.warranties.filter(warranty_type="component", is_voided=False) if c.status in ("active", "expiring_soon")]
+    product_ok = bool(w and w.status in ("active", "expiring_soon"))
+    return {"warranty": w, "status": w.status if w else "none", "components": comps, "covered": product_ok or bool(comps), "product_covered": product_ok}
 
 
 # ------------------------------------------------------------------ requests

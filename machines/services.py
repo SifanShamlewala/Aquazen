@@ -8,6 +8,7 @@ from audit import services as audit
 from core.numbering import next_number
 
 from .models import ROUnit, UnitHistory, Warranty
+from .signals import unit_activated
 
 
 class MachineError(Exception):
@@ -63,6 +64,8 @@ def register_unit(*, customer, ro_model, serial_number, installation_address, pu
         start = warranty_start or (installation_date or purchase_date or timezone.localdate()) if start_warranty_now else None
         create_warranty(unit, start_date=start, end_date=warranty_end if start else None)
     _history(unit, "registered", to=status, note=f"Source: {source}", user=user)
+    if status == "active":
+        unit_activated.send(sender=ROUnit, unit=unit, user=user)
     audit.log("machines", "unit_registered", user=user, record_ref=unit.unit_id, updated={"customer": customer.customer_id, "serial": serial, "source": source})
     return unit
 
@@ -84,6 +87,7 @@ def activate_unit(unit_id, *, installation_date=None, technician=None, user=None
         w.save()
     if before != "active":
         _history(unit, "installed", before, "active", f"Installed on {unit.installation_date:%d-%m-%Y}", user)
+        unit_activated.send(sender=ROUnit, unit=unit, user=user)
         audit.log("machines", "unit_activated", user=user, record_ref=unit.unit_id, previous={"status": before}, updated={"status": "active", "installation_date": str(unit.installation_date)})
     return unit
 

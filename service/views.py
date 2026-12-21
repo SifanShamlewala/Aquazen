@@ -158,6 +158,10 @@ def job_create(request):
     rid = request.POST.get("service_request") or request.GET.get("request")
     if rid and str(rid).isdigit():
         req = ServiceRequest.objects.select_related("customer", "ro_unit").filter(pk=rid).first()
+    if not req and request.method == "GET" and (request.GET.get("unit") or "").isdigit():
+        u = ROUnit.objects.filter(pk=request.GET["unit"]).first()
+        if u:
+            form.update({"customer": u.customer_id, "ro_unit": u.pk, "job_type": request.GET.get("type") if request.GET.get("type") in dict(JOB_TYPES) else "filter_replacement", "service_address": u.installation_address})
     if req and request.method == "GET":
         form.update({"customer": req.customer_id, "ro_unit": req.ro_unit_id, "job_type": svc.REQ_TO_JOB_TYPE.get(req.request_type, "repair"), "priority": req.priority,
                      "service_address": req.service_address, "description": req.problem_description,
@@ -192,7 +196,7 @@ def job_detail(request, pk):
     j = get_object_or_404(ServiceJob.objects.select_related("customer", "ro_unit__ro_model__brand", "technician__profile", "service_request", "created_by"), pk=pk)
     ctx = {"j": j, "history": j.history.select_related("changed_by"), "assignments": j.assignments.select_related("technician__profile", "assigned_by"), "services": j.service_items.select_related("service"),
            "parts": j.spare_parts.select_related("product__unit"), "images": j.images.all(), "ws": svc.warranty_summary(j.ro_unit), "techs": _tech_choices().exclude(pk=j.technician_id),
-           "priorities": PRIORITIES, "report": getattr(j, "report", None) if hasattr(j, "report") else None, "problems": svc.completion_problems(j) if j.status == "submitted_for_review" else []}
+           "priorities": PRIORITIES, "report": getattr(j, "report", None) if hasattr(j, "report") else None, "problems": svc.completion_problems(j) if j.status == "submitted_for_review" else [], "bill": j.invoices.exclude(status="cancelled").first()}
     return render(request, "service/job_detail.html", ctx)
 
 
