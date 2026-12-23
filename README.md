@@ -16,7 +16,7 @@ Open http://127.0.0.1:8000 · Owner login `sifan` / `project123` (demo: `tech1`,
 Emails print to the console by default; configure SMTP in **Business Settings**.
 Tests: `python manage.py test` · Retry failed emails: `python manage.py retry_failed_emails`
 Production: set `AQUAZEN_SECRET_KEY`, `AQUAZEN_DEBUG=0`, `AQUAZEN_ALLOWED_HOSTS`.
-See `PROJECT_TRACKER.md` for status and `docs/SCHEMA.md` for design.
+See  `docs/SCHEMA.md` for design.
 
 ## Scheduled reminders
 Reminders (maintenance, warranty, today's jobs), overdue-invoice marking and failed-email retries run from one command.
