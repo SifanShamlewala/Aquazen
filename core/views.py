@@ -63,7 +63,15 @@ def admin_dashboard(request):
         ("Open Enquiries", ContactEnquiry.objects.filter(is_handled=False).count(), "chat-left-text", "secondary"),
         ("Failed Emails (pending retry)", EmailDeliveryLog.objects.filter(status="failed").count(), "envelope-exclamation", "danger"),
     ]
-    ctx = {"stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
+    from reports.charts import dashboard_charts, default_range
+    d_from, d_to = default_range()
+    if v.parse_date(request.GET.get("date_from", "")):
+        d_from = v.parse_date(request.GET["date_from"])
+    if v.parse_date(request.GET.get("date_to", "")):
+        d_to = v.parse_date(request.GET["date_to"])
+    if d_from > d_to:
+        d_from, d_to = d_to, d_from
+    ctx = {"charts": dashboard_charts(d_from, d_to), "d_from": d_from, "d_to": d_to, "stats": stats, "recent_logs": AuditLog.objects.all()[:8], "low_stock": low.select_related("unit").order_by("current_stock")[:8],
            "recent_notifications": Notification.objects.filter(user=request.user)[:6], "recent_sales": Sale.objects.select_related("customer", "invoice")[:6],
            "recent_requests": ServiceRequest.objects.select_related("customer")[:6], "recent_completed": ServiceJob.objects.filter(status="completed").select_related("customer", "technician__profile").order_by("-completed_at")[:6],
            "upcoming_maint": MaintenanceSchedule.objects.filter(status="scheduled", ro_unit__status__in=["active", "under_maintenance"]).select_related("ro_unit__customer", "component_type").order_by("due_date")[:6],
@@ -90,7 +98,10 @@ def technician_dashboard(request):
 
 @customer_required
 def customer_dashboard(request):
-    return render(request, "core/customer_dashboard.html", {"notifications": Notification.objects.filter(user=request.user)[:6]})
+    from portal.views import dashboard_data, me
+    ctx = dashboard_data(me(request))
+    ctx["notifications"] = Notification.objects.filter(user=request.user)[:6]
+    return render(request, "core/customer_dashboard.html", ctx)
 
 
 @owner_required

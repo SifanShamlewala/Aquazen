@@ -5,6 +5,9 @@
 <div class="row g-3 mb-4">{% for label, value, icon, color in stats %}{% include "partials/_stat_card.html" %}{% endfor %}</div>
 <div class="card mb-4"><div class="card-body"><div class="fw-semibold mb-2">Quick actions</div><div class="d-flex flex-wrap gap-2">
   {% for label, url, icon in quick_actions %}<a href="{% url url %}" class="btn btn-outline-primary"><i class="bi bi-{{ icon }}"></i> {{ label }}</a>{% endfor %}</div></div></div>
+<div class="card mb-4"><div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"><span class="fw-semibold"><i class="bi bi-bar-chart-line"></i> Business charts</span>
+<form method="get" class="d-flex gap-2 align-items-center"><input type="date" name="date_from" value="{{ d_from|date:'Y-m-d' }}" class="form-control form-control-sm"><span>to</span><input type="date" name="date_to" value="{{ d_to|date:'Y-m-d' }}" class="form-control form-control-sm"><button class="btn btn-aq btn-sm">Apply</button></form></div>
+<div class="card-body"><div class="row g-4">{% for c in charts %}<div class="col-lg-6"><div class="fw-semibold small mb-1">{{ c.title }}</div><div style="position:relative;height:230px"><canvas id="{{ c.id }}" aria-label="{{ c.title }}"></canvas></div></div>{% endfor %}</div></div></div>
 <div class="card mb-4"><div class="card-header bg-white fw-semibold"><i class="bi bi-exclamation-triangle text-warning"></i> Low stock alerts</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Code</th><th>Product</th><th>Stock</th><th>Minimum</th><th>Status</th></tr></thead>
   <tbody>{% for p in low_stock %}<tr><td>{{ p.code }}</td><td><a href="{% url 'masters:product_detail' p.pk %}">{{ p.name }}</a></td><td>{{ p.current_stock|floatformat:"-2" }} {{ p.unit.name }}</td><td>{{ p.min_stock_level|floatformat:"-2" }}</td><td>{{ p.stock_status|status_badge }}</td></tr>
   {% empty %}<tr><td colspan="5" class="text-muted p-3">No low-stock items.</td></tr>{% endfor %}</tbody></table></div></div>
@@ -23,3 +26,18 @@
   {% for n in recent_notifications %}<li class="list-group-item small {% if not n.is_read %}notif-unread{% endif %}"><strong>{{ n.title }}</strong><div class="text-muted">{{ n.created_at|timesince }} ago</div></li>
   {% empty %}<li class="list-group-item text-muted small">No notifications.</li>{% endfor %}</ul></div></div></div>
 {% endblock %}
+{% block scripts %}{{ charts|json_script:"chartData" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof Chart === 'undefined') return;
+  var palette = ['#0b3c6d','#19b7d4','#2e8b57','#f0ad4e','#d9534f','#6f42c1','#20c997','#fd7e14','#6c757d','#0dcaf0'];
+  JSON.parse(document.getElementById('chartData').textContent).forEach(function (c) {
+    var el = document.getElementById(c.id); if (!el) return;
+    var round = (c.type === 'pie' || c.type === 'doughnut');
+    var empty = !c.sets.some(function (s) { return s.data.some(function (v) { return v > 0; }); });
+    if (empty) { el.parentNode.innerHTML = '<div class="text-muted small d-flex align-items-center justify-content-center h-100">No data for this period.</div>'; return; }
+    new Chart(el, { type: c.type, data: { labels: c.labels, datasets: c.sets.map(function (s, i) {
+      return { label: s.label, data: s.data, backgroundColor: round ? palette : palette[i % palette.length], borderColor: palette[i % palette.length], borderWidth: c.type === 'line' ? 2 : 0, tension: .3 }; }) },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: round || c.sets.length > 1 } }, scales: round ? {} : { y: { beginAtZero: true } } } });
+  });
+});
+</script>{% endblock %}

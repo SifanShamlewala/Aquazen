@@ -47,7 +47,7 @@ class ROUnit(models.Model):
     @property
     def last_service_date(self):
         j = self.service_jobs.filter(status="completed").order_by("-completed_at").first()
-        return j.completed_at.date() if j and j.completed_at else None
+        return timezone.localtime(j.completed_at).date() if j and j.completed_at else None
 
     def __str__(self):
         return f"{self.unit_id} ({self.serial_number})"

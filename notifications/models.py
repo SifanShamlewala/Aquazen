@@ -39,3 +39,12 @@ class EmailDeliveryLog(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class EmailTemplate(models.Model):
+    """Owner-editable email wording (PDF §32). Falls back to the built-in default when no row exists."""
+    key = models.CharField(max_length=30, unique=True)
+    subject = models.CharField(max_length=200)
+    body = models.TextField()
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

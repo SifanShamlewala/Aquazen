@@ -119,7 +119,7 @@ def on_job_completed(sender, job, parts, user=None, **kw):
     for part in parts:
         ct = _find_component_type(part)
         if ct:
-            comp = record_replacement(job.ro_unit, ct, product=part.product, quantity=part.quantity, replacement_date=job.completed_at.date() if job.completed_at else None,
+            comp = record_replacement(job.ro_unit, ct, product=part.product, quantity=part.quantity, replacement_date=timezone.localtime(job.completed_at).date() if job.completed_at else None,
                                       technician=job.technician, job=job, stock_txn=part.stock_txn, user=user)
             transaction.on_commit(lambda c=comp: notify_next_schedule(c))
 

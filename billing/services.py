@@ -175,7 +175,7 @@ def create_service_invoice(job_id, *, overrides=None, discounts=None, extra_desc
         lines.append({"description": extra_description.strip()[:200], "quantity": 1, "unit_price": extra_amount, "tax_rate": BusinessProfile.get().default_tax_rate, "item_type": "charge", "discount": 0})
     if not lines:
         raise BillingError("The job has no billable services or parts. Ask the technician to record services performed.")
-    svc_date = job.completed_at.date() if job.completed_at else timezone.localdate()
+    svc_date = timezone.localtime(job.completed_at).date() if job.completed_at else timezone.localdate()
     note = f"Service job {job.job_number} on {svc_date:%d-%m-%Y}" + (" · Warranty-covered repair (zero charge)" if warranty else "")
     inv = create_issued_invoice(invoice_type="service", customer=job.customer, invoice_date=timezone.localdate(), lines=lines, notes=note, user=user)
     Invoice.objects.filter(pk=inv.pk).update(service_job=job, ro_unit=job.ro_unit)   # link (non-financial); frozen-field guard applies to later saves

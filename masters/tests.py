@@ -246,4 +246,4 @@ class TechnicianAndPublicTests(Base):
     def test_sidebar_shows_built_modules_only(self):
         r = self.client.get(reverse("core:admin_dashboard"))
         self.assertContains(r, reverse("masters:product_list")); self.assertContains(r, reverse("customers:customer_list"))
-        self.assertContains(r, reverse("sales:sale_list")); self.assertContains(r, reverse("service:job_list")); self.assertNotContains(r, "/reports/")
+        self.assertContains(r, reverse("sales:sale_list")); self.assertContains(r, reverse("service:job_list")); self.assertContains(r, reverse("reports:index")); self.assertNotContains(r, "/ai-insights/")

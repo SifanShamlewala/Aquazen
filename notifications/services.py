@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from core.models import BusinessProfile
 
+from .email_templates import TYPE_TO_KEY, render_email
 from .models import EmailDeliveryLog, Notification
 
 log = logging.getLogger(__name__)
@@ -79,7 +80,8 @@ def notify(user, title, message, *, notif_type="info", module="", record_id=None
     except IntegrityError:
         return None
     if email and user.email:
-        entry = send_email(user.email, email_subject or title, message, notification=n)
+        subject, body = render_email(TYPE_TO_KEY.get(notif_type, "general"), name=user.display_name, title=title, message=message)
+        entry = send_email(user.email, email_subject or subject, body, notification=n)
         n.delivery_status = "sent" if entry.status == "sent" else "failed"
         n.save(update_fields=["delivery_status"])
     return n
@@ -96,3 +98,16 @@ def notify_owners(title, message, **kw):
 
 def render_message(template, **ctx):
     return render_to_string(f"emails/{template}", {"business": BusinessProfile.get(), **ctx})
+
+
+def retry_entry_now(entry_id):
+    """Owner-triggered retry of one failed email (ignores the back-off timer)."""
+    entry = EmailDeliveryLog.objects.get(pk=entry_id)
+    if entry.status not in ("failed", "gave_up") or not entry.is_retryable or not entry.body:
+        return entry
+    entry.status = "failed"
+    entry.save(update_fields=["status"])
+    entry = _deliver(entry, entry.body)
+    if entry.status == "sent" and entry.notification_id:
+        Notification.objects.filter(pk=entry.notification_id).update(delivery_status="sent")
+    return entry

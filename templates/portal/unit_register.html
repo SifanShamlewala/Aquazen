@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Register my machine{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item"><a href="{% url 'portal:units' %}">My RO Units</a></li><li class="breadcrumb-item active">Register</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3">Register my RO machine</h4><p class="text-muted small">Use this for a purifier you already own. Our team verifies every registration before it becomes active.</p>
+{% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><div class="card-body"><form method="post" novalidate class="row g-3">{% csrf_token %}
+<div class="col-md-6"><label class="form-label">Brand / model <span class="text-danger">*</span></label><select name="ro_model" class="form-select" required><option value="">Select model…</option>{% for m in models %}<option value="{{ m.pk }}" {% if m.pk|stringformat:"s" == form.ro_model %}selected{% endif %}>{{ m.brand.name }} {{ m.name }} ({{ m.model_number }})</option>{% endfor %}</select></div>
+{% include "partials/_field.html" with name="serial_number" label="Serial number" required=1 value=form.serial_number maxlength="60" %}
+{% include "partials/_field.html" with name="purchase_date" label="Purchase date" type="date" value=form.purchase_date col="col-md-4" %}
+{% include "partials/_field.html" with name="installation_date" label="Installation date (if already installed)" type="date" value=form.installation_date col="col-md-4" %}
+{% include "partials/_field.html" with name="installation_address" label="Installation address (blank = my address)" value=form.installation_address col="col-md-4" %}
+{% include "partials/_field.html" with name="machine_notes" label="Notes" value=form.machine_notes col="col-12" %}
+<div class="col-12 d-flex gap-2"><button class="btn btn-aq">Submit for verification</button><a class="btn btn-light" href="{% url 'portal:units' %}">Cancel</a></div></form></div></div>{% endblock %}

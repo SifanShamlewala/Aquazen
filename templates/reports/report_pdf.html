@@ -1,0 +1,4 @@
+<html><head><meta charset="utf-8"><style>@page{size:A4 landscape;margin:1.2cm}body{font-family:Helvetica;font-size:8.5px;color:#222}th{background-color:#0b3c6d;color:#ffffff;padding:4px;text-align:left}td{padding:3px;border-bottom:1px solid #ddd}</style></head><body>
+<h2 style="margin:0">{{ biz.business_name }}</h2><h3 style="margin:2px 0">{{ report.title }}</h3><div style="color:#555">Generated {{ now|date:"d-m-Y H:i" }} · Filters: {{ filters }}</div><br>
+<table width="100%" cellspacing="0"><thead><tr>{% for label, kind in columns %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columns|length }}">No records.</td></tr>{% endfor %}</tbody>
+{% if totals %}<tfoot><tr>{% for cell in totals %}<td><b>{{ cell|default_if_none:"" }}</b></td>{% endfor %}</tr></tfoot>{% endif %}</table>{% if note %}<p style="color:#666">{{ note }}</p>{% endif %}</body></html>

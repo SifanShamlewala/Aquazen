@@ -22,7 +22,7 @@ OWNER_MENU = [
         ("Maintenance", "maintenance:schedule_list", "calendar-check"), ("Warranties", "maintenance:warranty_list", "shield-check")]),
     ("Billing", [("Invoices", "billing:invoice_list", "receipt"), ("Payments", "billing:payment_list", "cash-coin")]),
     ("System", [
-        ("Notifications", "notifications:list", "bell"), ("Reports", "reports:index", "graph-up"),
+        ("Notifications", "notifications:list", "bell"), ("Notification Management", "notifications:manage", "bell-fill"), ("Email Templates", "notifications:templates", "envelope-paper"), ("Email Log", "notifications:email_log", "envelope-check"), ("Reports", "reports:index", "graph-up"),
         ("Enquiries", "core:enquiry_list", "chat-left-text"), ("Audit Logs", "audit:list", "shield-lock"), ("Business Settings", "core:settings", "gear"),
         ("My Profile", "accounts:profile", "person-circle")]),
 ]
@@ -36,12 +36,12 @@ TECHNICIAN_MENU = [
 
 CUSTOMER_MENU = [
     ("Overview", [("Dashboard", "core:customer_dashboard", "speedometer2")]),
-    ("My Machines", [("My RO Units", "portal:units", "droplet-half"), ("Maintenance Schedule", "portal:maintenance", "calendar-check"),
+    ("My Machines", [("My RO Units", "portal:units", "droplet-half"), ("Register My Machine", "portal:unit_register", "plus-square"), ("Maintenance Schedule", "portal:maintenance", "calendar-check"),
                      ("Warranty Details", "portal:warranties", "shield-check")]),
     ("Service", [("Book a Service", "portal:book_service", "plus-circle"), ("My Service Requests", "portal:requests", "inbox"),
                  ("My Service History", "portal:history", "clock-history")]),
     ("Billing", [("My Purchases", "portal:purchases", "bag-check"), ("My Invoices", "portal:invoices", "receipt"),
-                 ("My Payments", "portal:payments", "cash-coin")]),
+                 ("My Payments & History", "portal:payments", "cash-coin")]),
     ("Account", [("Notifications", "notifications:list", "bell"), ("My Profile", "accounts:profile", "person-circle")]),
 ]
 

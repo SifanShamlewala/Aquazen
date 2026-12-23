@@ -138,4 +138,7 @@ def verify_unit(unit_id, approve, *, user=None, note=""):
     unit.save(update_fields=["verification_status", "status"])
     _history(unit, "verification", "pending", unit.verification_status, note, user)
     audit.log("machines", "unit_verified" if approve else "unit_rejected", user=user, record_ref=unit.unit_id, remarks=note)
+    if approve and unit.status == "pending_installation" and unit.installation_date and unit.source == "customer":
+        activate_unit(unit.pk, installation_date=unit.installation_date, user=user)   # already installed machine: becomes Active, components + warranty start
+        unit.refresh_from_db()
     return unit

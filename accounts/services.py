@@ -7,7 +7,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.numbering import next_number
-from notifications.services import notify, notify_owners, render_message, send_email
+from notifications.email_templates import render_email
+from notifications.services import notify, notify_owners, send_email
 
 from .models import PasswordResetOTP, Role, User, UserProfile
 
@@ -24,8 +25,8 @@ def create_user(*, username, email, password, role_code, full_name, mobile=None,
 
 def send_registration_notifications(user):
     name = user.display_name
-    notify(user, "Welcome to Aquazen", render_message("registration.txt", name=name), notif_type="registration",
-           module="accounts", record_id=user.pk, record_ref=user.username, email_subject="Welcome to Aquazen")
+    notify(user, "Welcome to Aquazen", "Your customer account has been created. You can now sign in to view your RO machines, book services and track your bills.", notif_type="registration",
+           module="accounts", record_id=user.pk, record_ref=user.username)
     notify_owners("New customer registration", f"{name} ({user.email}) has registered.", notif_type="registration",
                   module="accounts", record_id=user.pk, record_ref=user.username, email=False)
 
@@ -43,8 +44,8 @@ def issue_otp(user):
     PasswordResetOTP.objects.filter(user=user, is_used=False).update(is_used=True)
     otp = f"{secrets.randbelow(10**6):06d}"
     PasswordResetOTP.objects.create(user=user, otp_hash=make_password(otp), expires_at=now + timedelta(minutes=settings.OTP_VALID_MINUTES))
-    body = render_message("otp.txt", name=user.display_name, otp=otp, minutes=settings.OTP_VALID_MINUTES)
-    send_email(user.email, "Your Aquazen password reset OTP", body, sensitive=True)
+    subject, body = render_email("otp", name=user.display_name, otp=otp, minutes=settings.OTP_VALID_MINUTES)
+    send_email(user.email, subject, body, sensitive=True)
     return True, "sent"
 
 
