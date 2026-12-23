@@ -93,7 +93,8 @@ def unit_detail(request, pk):
     u = get_object_or_404(ROUnit.objects.select_related("customer", "ro_model__brand", "installation_technician__profile", "purchase_invoice", "product"), pk=pk)
     from billing.models import Invoice
     from maintenance.models import ComponentType
-    ctx = {"u": u, "components": u.components.select_related("component_type", "last_technician__profile"), "component_types": ComponentType.objects.filter(is_active=True), "replacements": u.replacements.select_related("component_type", "technician__profile")[:8], "requests": u.service_requests.all()[:8], "jobs": u.service_jobs.select_related("technician__profile").all()[:8], "warranties": u.warranties.all(), "history": u.history.select_related("changed_by"), "statuses": ROUnit.STATUS, "today": timezone.localdate().isoformat(),
+    unit_invoices = ([u.purchase_invoice] if u.purchase_invoice_id else []) + list(u.invoices.exclude(status="cancelled"))
+    ctx = {"u": u, "unit_invoices": unit_invoices, "components": u.components.select_related("component_type", "last_technician__profile"), "component_types": ComponentType.objects.filter(is_active=True), "replacements": u.replacements.select_related("component_type", "technician__profile")[:8], "requests": u.service_requests.all()[:8], "jobs": u.service_jobs.select_related("technician__profile").all()[:8], "warranties": u.warranties.all(), "history": u.history.select_related("changed_by"), "statuses": ROUnit.STATUS, "today": timezone.localdate().isoformat(),
            "customers": Customer.objects.filter(status="active").exclude(pk=u.customer_id).order_by("name")}
     return render(request, "machines/unit_detail.html", ctx)
 

@@ -15,6 +15,7 @@
         </ol></nav>
       </div>
       <div class="d-flex align-items-center gap-3">
+        {% if request.user.role_code == 'owner' %}<form method="get" action="{% url 'core:search' %}" class="d-none d-md-flex" role="search"><div class="input-group input-group-sm"><input type="search" name="q" class="form-control" placeholder="Search customers, units, invoices…" aria-label="Global search" minlength="2" style="width:230px"><button class="btn btn-outline-secondary" aria-label="Search"><i class="bi bi-search"></i></button></div></form>{% endif %}
         <div class="dropdown">
           <button class="btn btn-light position-relative" data-bs-toggle="dropdown" aria-label="Notifications"><i class="bi bi-bell"></i>
             {% if unread_count %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_count }}</span>{% endif %}</button>

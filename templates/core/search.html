@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Search{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Search</li>{% endblock %}
+{% block content %}<h4 class="text-aq mb-3"><i class="bi bi-search"></i> Search results{% if q %} for “{{ q }}”{% endif %}</h4>
+<form method="get" class="mb-3 d-flex gap-2" style="max-width:520px"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Name, number, serial, mobile…" minlength="2" required><button class="btn btn-aq">Search</button></form>
+{% if too_short %}<div class="alert alert-info">Type at least 2 characters.</div>{% elif q and not groups %}<div class="alert alert-light border">Nothing found.</div>{% endif %}
+<div class="row g-3">{% for title, rows in groups %}<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-semibold">{{ title }}</div><ul class="list-group list-group-flush small">{% for label, sub, url in rows %}<li class="list-group-item"><a href="{{ url }}" class="fw-semibold text-decoration-none">{{ label }}</a><div class="text-muted">{{ sub }}</div></li>{% endfor %}</ul></div></div>{% endfor %}</div>{% endblock %}

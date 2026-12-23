@@ -140,12 +140,12 @@ def book_service(request):
         files = request.FILES.getlist("images")[:3]
         from core.models import BusinessProfile
         errors += [f"{f.name}: {e}" for f in files if (e := v.upload_error(f, BusinessProfile.get().upload_max_mb))]
-        if p.get("priority") not in dict(PRIORITIES):
+        if (p.get("priority") or "normal") not in dict(PRIORITIES):
             errors.append("Choose a valid priority.")
         if not errors:
             try:
                 req = svc.create_request(customer=c, ro_unit=unit, request_type=p.get("request_type", ""), problem_category=p.get("problem_category", "other"), description=p.get("problem_description", ""),
-                                         priority=p.get("priority", "normal"), preferred_date=pref, address=v.clean_str(p.get("service_address")), source="customer", user=request.user)
+                                         priority=p.get("priority") or "normal", preferred_date=pref, address=v.clean_str(p.get("service_address")), source="customer", user=request.user)
                 for f in files:
                     svc.add_image(file=f, kind="problem", user=request.user, service_request=req)
                 svc.notify_request_created(req)

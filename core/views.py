@@ -83,6 +83,13 @@ def admin_dashboard(request):
     return render(request, "core/admin_dashboard.html", ctx)
 
 
+@owner_required
+def search(request):
+    from .search import global_search
+    q = request.GET.get("q", "").strip()
+    return render(request, "core/search.html", {"q": q, "groups": global_search(q), "too_short": bool(q) and len(q) < 2})
+
+
 @technician_required
 def technician_dashboard(request):
     from service.models import ServiceJob
@@ -157,13 +164,26 @@ def business_settings(request):
                       updated={"business_name": biz.business_name, "smtp_host": biz.smtp_host, "invoice_prefix": biz.invoice_prefix})
             messages.success(request, "Business settings saved.")
             return redirect("core:settings")
-        return render(request, "core/settings.html", {"form": p, "errors": errors, "biz": biz})
+        return render(request, "core/settings.html", {"form": p, "errors": errors, "biz": biz, "numbering": _numbering_rows(biz)})
     form = {k: getattr(biz, k) for k in ("business_name", "tagline", "address", "city", "state", "pincode", "contact_number", "business_email", "gstin",
             "working_hours", "map_embed_url", "service_coverage", "currency", "currency_symbol", "date_format", "invoice_prefix", "default_tax_rate",
             "smtp_host", "smtp_port", "smtp_username", "from_email", "maintenance_reminder_days", "warranty_reminder_days", "upload_max_mb")}
     form["smtp_use_tls"] = "on" if biz.smtp_use_tls else ""
     form["email_enabled"] = "on" if biz.email_enabled else ""
-    return render(request, "core/settings.html", {"form": form, "errors": {}, "biz": biz})
+    return render(request, "core/settings.html", {"form": form, "errors": {}, "biz": biz, "numbering": _numbering_rows(biz)})
+
+
+def _numbering_rows(biz):
+    from .models import NumberSequence
+    from .numbering import FORMATS
+    year = timezone.localdate().year
+    rows = []
+    for key, (prefix, yearly) in FORMATS.items():
+        prefix = biz.invoice_prefix or prefix if key == "invoice" else prefix
+        seq = NumberSequence.objects.filter(key=key, year=year if yearly else 0).first()
+        last = seq.last_value if seq else 0
+        rows.append((key.replace("_", " ").title(), f"{prefix}-{year}-0001" if yearly else f"{prefix}-0001", last))
+    return rows
 
 
 @owner_required

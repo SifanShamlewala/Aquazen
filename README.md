@@ -1,4 +1,9 @@
 # Aquazen – RO Business & Service Management (Django)
+
+Complete business platform for a small RO water-purifier dealer: sales, installation, inventory, technicians, repairs, filter-replacement reminders, warranties, billing, payments, customer portal, reports. (AI/ML intentionally excluded.)
+
+**Documentation:** `docs/SETUP.md` · `docs/USER_GUIDE_OWNER.md` · `docs/USER_GUIDE_TECHNICIAN.md` · `docs/USER_GUIDE_CUSTOMER.md` · `docs/TESTING.md` · `docs/ACCEPTANCE_CHECKLIST.md` · `docs/DEMO_WALKTHROUGH.md` · `docs/SCHEMA.md` · `PROJECT_TRACKER.md`
+
 ## Setup
 ```
 python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate

@@ -41,3 +41,5 @@ class Command(BaseCommand):
         sync_opening_ledger()
         from maintenance.seed import seed_components
         seed_components()
+        from core.demo import seed_business_data
+        self.stdout.write(seed_business_data())

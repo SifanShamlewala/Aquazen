@@ -41,4 +41,5 @@
   {% include "partials/_field.html" with name="from_email" label="From email" type="email" value=form.from_email error=errors.from_email %}
   <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="smtp_use_tls" id="id_tls" {% if form.smtp_use_tls %}checked{% endif %}><label class="form-check-label" for="id_tls">Use TLS</label></div></div>
 </div></div>
-<button class="btn btn-aq">Save settings</button></form>{% endblock %}
+<button class="btn btn-aq">Save settings</button></form>
+<div class="card mt-4"><div class="card-header bg-white fw-semibold">Transaction numbering <small class="text-muted">(read-only · numbers are generated safely and never reused; invoice prefix is set above)</small></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Document</th><th>Format</th><th class="text-end">Last number used this year</th></tr></thead><tbody>{% for name, example, last in numbering %}<tr><td>{{ name }}</td><td><code>{{ example }}</code></td><td class="text-end">{{ last }}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

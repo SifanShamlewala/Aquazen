@@ -90,7 +90,8 @@ def customer_create(request):
 def customer_detail(request, pk):
     c = get_object_or_404(Customer.objects.select_related("user"), pk=pk)
     notes = Notification.objects.filter(user=c.user)[:10] if c.user_id else []
-    return render(request, "customers/detail.html", {"c": c, "notes": notes, "units": c.ro_units.select_related("ro_model__brand")[:10], "invoices": c.invoices.all()[:10], "requests": c.service_requests.select_related("ro_unit")[:10], "warranties": c.warranties.select_related("ro_unit")[:10]})
+    return render(request, "customers/detail.html", {"c": c, "notes": notes, "units": c.ro_units.select_related("ro_model__brand")[:10], "invoices": c.invoices.all()[:10], "requests": c.service_requests.select_related("ro_unit")[:10], "warranties": c.warranties.select_related("ro_unit")[:10],
+                  "sales": c.sales.filter(status="confirmed").select_related("invoice")[:10], "schedules": __import__("maintenance.models", fromlist=["MaintenanceSchedule"]).MaintenanceSchedule.objects.filter(ro_unit__customer=c, status="scheduled").select_related("ro_unit", "component_type").order_by("due_date")[:10]})
 
 
 @owner_required
